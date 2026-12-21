@@ -33,7 +33,7 @@ export default function Players() {
           <option value="">All countries</option>{countries.map(c => <option key={c}>{c}</option>)}
         </select>
         <select value={pos} onChange={e => set('pos', e.target.value)} aria-label="Position">
-          <option value="">All positions</option>{POS.map(p => <option key={p}>{p}</option>)}<option value="Women">Women</option>
+          <option value="">All positions</option>{POS.map(p => <option key={p}>{p}</option>)}{data?.players.some(p => p.w) && <option value="Women">Women</option>}
         </select>
         <select value={sort} onChange={e => set('sort', e.target.value === 'name' ? '' : e.target.value)} aria-label="Sort">
           <option value="name">Sort by name</option><option value="country">Sort by country</option>

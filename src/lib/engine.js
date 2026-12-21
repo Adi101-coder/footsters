@@ -8,15 +8,14 @@ export const NOW = new Date().getFullYear();
 export const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 
 // opts.modes: the modes this game offers (players by default); opts.last: the group played last.
+// Modes with nobody in them (e.g. women's football while women are archived) are left out, and so
+// are rivalries naming someone who isn't in the game.
 export function makeCtx(players, stats = {}, rivalries = [], opts = {}) {
-  return {
-    P: players,
-    byId: Object.fromEntries(players.map(p => [p.id, p])),
-    ST: stats,
-    RIV: Object.fromEntries(rivalries.map(r => [pairKey(r.a, r.b), r])),
-    modes: opts.modes || MODES,
-    last: opts.last || 'fwd',
-  };
+  const byId = Object.fromEntries(players.map(p => [p.id, p]));
+  const ctx = { P: players, byId, ST: stats, last: opts.last || 'fwd' };
+  ctx.RIV = Object.fromEntries(rivalries.filter(r => byId[r.a] && byId[r.b]).map(r => [pairKey(r.a, r.b), r]));
+  ctx.modes = (opts.modes || MODES).filter(m => m.key === 'all' || players.some(p => m.test(p, ctx)));
+  return ctx;
 }
 
 // Fair face-offs: goalkeepers only face goalkeepers, defenders defenders, midfielders midfielders,

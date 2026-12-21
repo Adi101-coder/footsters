@@ -24,7 +24,9 @@ export default function Leaderboard() {
   const { hash } = useLocation();
   useEffect(() => { if (hash === '#countries' && loaded) document.getElementById('countries')?.scrollIntoView(); }, [hash, loaded]);
   if (!data) return <main className="page"><p className="sub">Loading…</p></main>;
-  const ctx = { byId: data.byId }, test = TABS.find(t => t[0] === tab)[2];
+  const ctx = { byId: data.byId }, items = Object.values(data.byId);
+  const tabs = TABS.filter(([k, , t]) => k === 'all' || items.some(t)); // no Women tab while women are archived
+  const test = (tabs.find(t => t[0] === tab) || tabs[0])[2];
   const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id] && test(ctx.byId[r.id]));
   const top = rows[0]?.w || 1;
   return (
@@ -48,7 +50,7 @@ export default function Leaderboard() {
       <div className="lb-grid">
         <div>
           <div className="tabs" role="tablist">
-            {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>)}
+            {tabs.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>)}
           </div>
           <div className="panel table-wrap">
             {rows.length ? (

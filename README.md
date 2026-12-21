@@ -70,6 +70,13 @@ python3 scripts/fetch_stats.py     # refresh public/stats.json
 
 After changing who's in the game or the order, bump `KEY` in `src/pages/Play.jsx` so saved runs restart. After changing photos, bump `IMGV` in `src/lib/data.js`.
 
+## Archived: women's football
+
+Women players and women's teams are archived: they stay in `data/` (with photos, credits and stats) but
+`scripts/build_players.py` leaves them out of the site while `ARCHIVE_WOMEN = True`. To bring them back,
+set it to `False` and run `python3 scripts/build_players.py`; the women's modes, tabs and filters reappear
+by themselves.
+
 ## Credits and licence
 
 The code is released under the MIT licence. The player photos in `public/img/` are **not** covered by it: each comes from Wikimedia Commons under its own free licence (CC BY, CC BY-SA, CC0 or public domain) and is credited on the About page, with details in `public/credits.json`.

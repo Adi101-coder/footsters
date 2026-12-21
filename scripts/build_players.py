@@ -6,8 +6,13 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 FINALE = {'Lionel Messi', 'Cristiano Ronaldo'}  # always the last challengers, in a random order
 EXCLUDE = set()  # ids whose photo doesn't show the player clearly
+# Archived: women players and women's teams stay in data/ (with their photos, credits and stats) but are
+# left out of the site. Set to False and rerun this script to bring them back; the site's women options
+# (modes, tabs, filters) reappear on their own.
+ARCHIVE_WOMEN = True
 
-players = [p for p in json.load(open(os.path.join(root, 'data/manifest.json'), encoding='utf-8')) if p['id'] not in EXCLUDE]
+players = [p for p in json.load(open(os.path.join(root, 'data/manifest.json'), encoding='utf-8'))
+           if p['id'] not in EXCLUDE and not (ARCHIVE_WOMEN and p.get('w'))]
 for p in players:
     if p['name'] in FINALE:
         p['score'] = 11
@@ -20,7 +25,7 @@ print(len(players), 'players')
 # Peak teams (data/teams.json, written by hand) -> public/teams.json. Each team's "stars" must be
 # players in the game: their photos make up the team's picture.
 ids = {p['id'] for p in players}
-teams = json.load(open(os.path.join(root, 'data/teams.json'), encoding='utf-8'))
+teams = [t for t in json.load(open(os.path.join(root, 'data/teams.json'), encoding='utf-8')) if not (ARCHIVE_WOMEN and t.get('w'))]
 bad = [(t['id'], s) for t in teams for s in t['stars'] if s not in ids]
 if bad:
     raise SystemExit(f'teams.json names stars who are not in the game: {bad}')
