@@ -15,7 +15,7 @@ Pick the better footballer, two at a time. The one you pick stays on, the other 
 
 ## Stack
 
-React 19 + React Router, built with Vite. The site is static. One Vercel serverless function (`api/vote.js`) records crowd votes in Upstash Redis.
+React 19 + React Router, built with Vite. The site is static, plus two Vercel serverless functions (`api/vote.js`, `api/leaderboard.js`) that keep votes in Upstash Redis.
 
 | Path | What it is |
 | --- | --- |
@@ -35,7 +35,7 @@ React 19 + React Router, built with Vite. The site is static. One Vercel serverl
 ```sh
 npm install
 npm run dev      # http://localhost:5190
-npm test         # engine tests
+npm test         # engine and vote API tests
 npm run build    # static site in dist/
 ```
 
