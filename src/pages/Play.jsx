@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useData, useTitle, photoURL, loadCredits } from '../lib/data.js';
-import { MODES, modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, choose as nextFor, surname, fmtStat } from '../lib/engine.js';
+import { modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, choose as nextFor, surname, shortName, fmtStat } from '../lib/engine.js';
 import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
 import { TopPlayers, LiveVotes, TopCountries } from '../components/BoardPanels.jsx';
 import { useBoard, visitorId } from '../lib/board.js';
 import { countryFlag } from '../lib/flags.js';
 
-const KEY = 'footymash.v1'; // bump when the order or the players change, so saved runs restart
+// Saved runs, one per game. Bump a key when its order or line-up changes, so saved runs restart.
+const KEYS = { players: 'footymash.v1', teams: 'footymash.teams.v1' };
+const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+const save = (key, S) => { try { localStorage.setItem(key, JSON.stringify(S)); } catch { /* private mode */ } };
+// The photos a card needs: a player's own, or a team's stars.
+const photosOf = (ctx, id) => ctx.byId[id]?.stars?.slice(0, 4) || [id];
 
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-const save = S => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
-
-export default function Play() {
-  useTitle("FootyMash: who's the better footballer?");
+// The game. teams: pick between peak teams (/teams) instead of players (/).
+export default function Play({ teams = false }) {
+  const KEY = teams ? KEYS.teams : KEYS.players;
+  useTitle(teams ? 'Peak teams · FootyMash' : "FootyMash: who's the better footballer?");
   const { data, error } = useData();
-  const ctx = data?.ctx;
+  const ctx = teams ? data?.teamCtx : data?.ctx;
   const [S, setS] = useState(null);
   const [flash, setFlash] = useState(null);  // which card just won, for the pulse
   const [crowd, setCrowd] = useState(null);  // what everyone else picked for the last pair
@@ -28,13 +32,13 @@ export default function Play() {
   // Start: resume the saved run, unless the link asks for another mode.
   useEffect(() => {
     if (!ctx || S) return;
-    const saved = load(), want = params.get('mode');
-    if (want && modeOf(want).key === want && want !== saved?.mode) setS(newRun(ctx, want));
-    else if (valid(ctx, saved)) setS({ ...saved, mode: modeOf(saved.mode).key });
+    const saved = load(KEY), want = params.get('mode');
+    if (want && modeOf(want, ctx).key === want && want !== saved?.mode) setS(newRun(ctx, want));
+    else if (valid(ctx, saved)) setS({ ...saved, mode: modeOf(saved.mode, ctx).key });
     else setS(newRun(ctx, saved?.mode || 'all'));
-  }, [ctx, S, params]);
+  }, [ctx, S, params, KEY]);
 
-  useEffect(() => { if (S) save(S); }, [S]);
+  useEffect(() => { if (S) save(KEY, S); }, [S, KEY]);
 
   // Keep the mode in the address bar, so a link starts the same kind of run.
   useEffect(() => {
@@ -46,7 +50,7 @@ export default function Play() {
   // Fetch the photos that can come up next, so they're ready before the click.
   useEffect(() => {
     if (!ctx || !S) return;
-    for (const id of upcoming(ctx, S)) {
+    for (const id of upcoming(ctx, S).flatMap(u => photosOf(ctx, u))) {
       if (!preloaded.current.has(id)) { const im = new Image(); im.src = photoURL(id); preloaded.current.set(id, im); }
     }
   }, [ctx, S]);
@@ -97,14 +101,15 @@ export default function Play() {
     return () => removeEventListener('keydown', onKey);
   }, [choose, doSkip]);
 
-  if (error) return <main className="game"><Band /><p className="msg">Couldn't load the player list. Reload the page to try again.</p></main>;
-  if (!ctx || !S) return <main className="game"><Band /><p className="msg">Loading players…</p></main>;
+  const title = teams ? <>Which team was <span>better?</span></> : <>Who's the better <span>footballer?</span></>;
+  if (error) return <main className="game"><Band title={title} teams={teams} /><p className="msg">Couldn't load the game. Reload the page to try again.</p></main>;
+  if (!ctx || !S) return <main className="game"><Band title={title} teams={teams} /><p className="msg">Loading…</p></main>;
 
   const rival = !S.done && S.riv && ctx.RIV[S.riv];
   const kind = S.done ? null : S.kind || grp(ctx, S.pair[0]);
   return (
     <main className="game">
-    <Band>
+    <Band title={title} teams={teams}>
       {boardOk && (
         <p className="live-pill"><i className="dot" /><b>{board.online.toLocaleString('en')}</b> online<span className="sep">/</span><b>{board.today.toLocaleString('en')}</b> {board.today === 1 ? 'vote' : 'votes'} today</p>
       )}
@@ -114,14 +119,14 @@ export default function Play() {
       </div>
       <label className="mode">Mode{' '}
         <select value={S.mode} onChange={e => restart(e.target.value)}>
-          {MODES.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
+          {ctx.modes.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
         </select>
       </label>
     </Band>
     <div className="play-wrap">
     <aside className="side left">
-      <TopPlayers board={board} ok={boardOk} ctx={ctx} />
-      <LiveVotes board={board} ok={boardOk} ctx={ctx} n={6} />
+      <TopPlayers board={board} ok={boardOk} ctx={ctx} title={teams ? 'Top teams' : 'Top players'} />
+      <LiveVotes board={board} ok={boardOk} byId={data.byId} n={6} />
     </aside>
     <div className="play">
       <Why ctx={ctx} S={S} crowd={crowd} />
@@ -138,8 +143,8 @@ export default function Play() {
                   <div className="ph" key={id}><Photo player={p} /></div>
                   <span className="cap" key={'c' + id}>
                     <span className="nm">{p.name}</span>
-                    <span className="meta"><span className="flag" aria-hidden="true">{countryFlag(p.country)}</span>{p.country}<span className="sep">/</span>{p.pos}</span>
-                    <span className="pickbtn">Pick {surname(p.name)}</span>
+                    <span className="meta"><span className="flag" aria-hidden="true">{countryFlag(p.country)}</span>{p.team ? p.tag : <>{p.country}<span className="sep">/</span>{p.pos}</>}</span>
+                    <span className="pickbtn">Pick {shortName(p)}</span>
                   </span>
                   {flash?.side === side && <span className="glow" key={flash.n} />}
                 </button>
@@ -147,7 +152,7 @@ export default function Play() {
             })}
             <div className="vs" aria-hidden="true"><span>VS</span></div>
           </div>
-          <p className="keys">Tip: use ← and → to pick, S to skip a pair</p>
+          <p className="keys">Tip: use ← and → to pick, S to skip a pair{teams ? '. Each team is shown by some of its stars.' : ''}</p>
         </>
       )}
     </div>
@@ -161,12 +166,18 @@ export default function Play() {
 }
 
 // The black title band across the top of the game, with geometric shapes in tournament colours.
-function Band({ children }) {
+function Band({ title, teams, children }) {
   return (
     <header className="band">
       <div className="shapes" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
       <div className="band-in">
-        <h1>Who's the better <span>footballer?</span></h1>
+        <div>
+          <nav className="switch" aria-label="Game">
+            <Link to="/" className={teams ? '' : 'on'} aria-current={teams ? undefined : 'page'}>Players</Link>
+            <Link to="/teams" className={teams ? 'on' : ''} aria-current={teams ? 'page' : undefined}>Peak teams</Link>
+          </nav>
+          <h1>{title}</h1>
+        </div>
         <div className="band-side">{children}</div>
       </div>
       <div className="stripe" aria-hidden="true" />
@@ -188,14 +199,14 @@ function YourRun({ ctx, S }) {
       </div>
       {next && (
         <div className="run-block">
-          <p className="run-k">Up next for {surname(ctx.byId[S.champ].name)}</p>
-          <div className="run-row"><span className="av"><Photo player={ctx.byId[next]} /></span><span className="who"><b>{ctx.byId[next].name}</b><small>{ctx.byId[next].country}</small></span></div>
+          <p className="run-k">Up next for {shortName(ctx.byId[S.champ])}</p>
+          <div className="run-row"><span className="av"><Photo player={ctx.byId[next]} /></span><span className="who"><b>{ctx.byId[next].name}</b><small>{ctx.byId[next].team ? ctx.byId[next].tag : ctx.byId[next].country}</small></span></div>
         </div>
       )}
       <div className="run-block">
         <p className="run-k">Knocked out</p>
         {out.length ? out.map(id => (
-          <div className="run-row out" key={id}><span className="av"><Photo player={ctx.byId[id]} /></span><span className="who"><b>{ctx.byId[id].name}</b><small>{ctx.byId[id].pos}</small></span></div>
+          <div className="run-row out" key={id}><span className="av"><Photo player={ctx.byId[id]} /></span><span className="who"><b>{ctx.byId[id].name}</b><small>{ctx.byId[id].team ? ctx.byId[id].country : ctx.byId[id].pos}</small></span></div>
         )) : <p className="bp-empty tight">Nobody yet. Make your first pick.</p>}
       </div>
     </section>
@@ -207,6 +218,14 @@ function Why({ ctx, S, crowd }) {
   const y = S.why;
   if (!y) return <p className="why hint">Pick a player to start. After each pick you'll see a number where the other one had the edge.</p>;
   const w = ctx.byId[y.win].name, l = ctx.byId[y.lose].name;
+  if (y.type === 'team') {
+    return (
+      <p className="why" aria-live="polite">
+        <span>You picked {w} over <b className="tm">{l}</b>, {ctx.byId[y.lose].note}.</span>
+        {crowd && crowd.win === y.win && crowd.lose === y.lose && <Crowd ctx={ctx} c={crowd} />}
+      </p>
+    );
+  }
   const fmt = v => fmtStat(y.k, v);
   const what = y.k === 'gpg' ? 'a better league scoring rate' : 'more ' + y.label;
   const unit = y.k === 'gpg' ? ' goals a game' : '';
@@ -224,7 +243,7 @@ function Why({ ctx, S, crowd }) {
 }
 
 function Crowd({ ctx, c }) {
-  const t = c.w + c.l, pct = Math.round((c.w / t) * 100), w = surname(ctx.byId[c.win].name), l = surname(ctx.byId[c.lose].name);
+  const t = c.w + c.l, pct = Math.round((c.w / t) * 100), w = shortName(ctx.byId[c.win]), l = shortName(ctx.byId[c.lose]);
   return (
     <small className="crowd">
       {t >= 5 && <span className="bar"><i style={{ width: pct + '%' }} /></span>}
@@ -236,12 +255,16 @@ function Crowd({ ctx, c }) {
 function Champion({ ctx, S, onAgain }) {
   const p = ctx.byId[S.champ] || ctx.P[0];
   const names = S.beaten.map(id => ctx.byId[id]?.name).filter(Boolean);
-  const modeLabel = S.mode !== 'all' ? modeOf(S.mode).label : '';
+  const modeLabel = S.mode !== 'all' ? modeOf(S.mode, ctx).label : '';
   const [card, setCard] = useState(null);  // {url, file}
 
   useEffect(() => {
     let live = true, url = null;
-    loadCredits().then(cr => makeCard({ player: p, beaten: names, modeLabel, credit: cr[p.id] })).then(blob => {
+    // A team's card uses several stars' photos, so credit all of their photographers.
+    const creditFor = cr => (p.stars
+      ? { author: [...new Set(p.stars.slice(0, 4).map(id => cr[id]?.author).filter(Boolean))].join('; '), license: 'various free licences' }
+      : cr[p.id]);
+    loadCredits().then(cr => makeCard({ player: p, beaten: names, modeLabel, credit: creditFor(cr) })).then(blob => {
       if (!live || !blob) return;
       url = URL.createObjectURL(blob);
       setCard({ url, file: new File([blob], 'footymash-champion.png', { type: 'image/png' }) });
@@ -250,7 +273,7 @@ function Champion({ ctx, S, onAgain }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.id, S.mode]);
 
-  const shareURL = location.origin + '/' + (S.mode !== 'all' ? '?mode=' + S.mode : '');
+  const shareURL = location.origin + (p.team ? '/teams' : '/') + (S.mode !== 'all' ? '?mode=' + S.mode : '');
   const text = `My FootyMash champion${modeLabel ? ' (' + modeLabel + ')' : ''}: ${p.name}. Who's yours?`;
   const share = async () => {
     const withFile = card && { files: [card.file], text: text + ' ' + shareURL };

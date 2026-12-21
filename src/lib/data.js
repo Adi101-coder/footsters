@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { makeCtx } from './engine.js';
+import { makeCtx, TEAM_MODES } from './engine.js';
 
 export const IMGV = 1; // bump when photos change, so browsers fetch the new ones
 export const photoURL = id => `/img/${id}.jpg?v=${IMGV}`;
@@ -7,10 +7,15 @@ export const photoURL = id => `/img/${id}.jpg?v=${IMGV}`;
 const json = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 let cache = null;
 
-// Players, stats and rivalries, fetched once and shared by every page.
+// Players, stats, rivalries and peak teams, fetched once and shared by every page.
+// ctx is the players game, teamCtx the peak-teams game; byId finds either (for votes and the feed).
 export function loadData() {
-  cache ||= Promise.all([json('/players.json'), json('/stats.json').catch(() => ({})), json('/rivalries.json').catch(() => [])])
-    .then(([players, stats, rivalries]) => ({ players, stats, ctx: makeCtx(players, stats, rivalries) }))
+  cache ||= Promise.all([json('/players.json'), json('/stats.json').catch(() => ({})), json('/rivalries.json').catch(() => []), json('/teams.json').catch(() => [])])
+    .then(([players, stats, rivalries, teams]) => {
+      const ctx = makeCtx(players, stats, rivalries);
+      const teamCtx = makeCtx(teams, {}, [], { modes: TEAM_MODES, last: 'club' });
+      return { players, stats, teams, ctx, teamCtx, byId: { ...ctx.byId, ...teamCtx.byId } };
+    })
     .catch(e => { cache = null; throw e; });
   return cache;
 }

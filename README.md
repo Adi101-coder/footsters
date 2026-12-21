@@ -13,6 +13,13 @@ Pick the better footballer, two at a time. The one you pick stays on, the other 
 - **Crowd votes and a champion card**: after each pick a bar shows how many people made the same call, and the champion gets a shareable image
 - **Straight into the game**: `/` is the game; there's no landing page
 
+## Two games
+
+- **Players** (`/`): who's the better footballer, position against position.
+- **Peak teams** (`/teams`): legendary sides such as Barcelona 2008–09 or Argentina 2022. Clubs face clubs, national teams face national teams, women's teams face each other. After each pick you get a fact about the team you knocked out.
+
+Both share the vote API and the leaderboard (which has a Peak teams tab).
+
 ## Stack
 
 React 19 + React Router, built with Vite. The site is static, plus two Vercel serverless functions (`api/vote.js`, `api/leaderboard.js`) that keep votes in Upstash Redis.
@@ -48,6 +55,7 @@ In `npm run dev` the API runs inside the Vite server with an in-memory store, so
 | `data/players.tsv` | Wikipedia title, name, country, position, career standing (1–10) and `w` for women |
 | `data/manifest.json` | Players whose free photo downloaded |
 | `public/players.json` | The list the site loads (`scripts/build_players.py`); the finale players get standing 11 |
+| `data/teams.json` | Peak teams for `/teams`, written by hand: club and season, trophies, a one-line fact, and the `stars` (player ids) whose photos make up the team's picture. `build_players.py` checks every star exists and writes `public/teams.json` |
 | `public/stats.json` | League apps and goals, international caps and goals, career span, from Wikipedia infoboxes |
 | `public/credits.json` | Author, licence and Commons source for every photo |
 | `public/rivalries.json` | Famous moments between pairs of players, written by hand |

@@ -17,7 +17,8 @@ export default function App() {
     <>
       <Nav />
       <Routes>
-        <Route path="/" element={<Play />} />
+        <Route path="/" element={<Play key="players" />} />
+        <Route path="/teams" element={<Play key="teams" teams />} />
         <Route path="/play" element={<ToGame />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/players" element={<Players />} />

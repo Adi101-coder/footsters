@@ -16,3 +16,18 @@ for p in players:
 players.sort(key=lambda p: (-p['score'], p['name']))
 json.dump(players, open(os.path.join(root, 'public/players.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(players), 'players')
+
+# Peak teams (data/teams.json, written by hand) -> public/teams.json. Each team's "stars" must be
+# players in the game: their photos make up the team's picture.
+ids = {p['id'] for p in players}
+teams = json.load(open(os.path.join(root, 'data/teams.json'), encoding='utf-8'))
+bad = [(t['id'], s) for t in teams for s in t['stars'] if s not in ids]
+if bad:
+    raise SystemExit(f'teams.json names stars who are not in the game: {bad}')
+if len({t['id'] for t in teams}) != len(teams):
+    raise SystemExit('teams.json has a duplicate id')
+for t in teams:
+    t['name'] = f"{t['club']} {t['season']}"
+    t['team'] = 1
+json.dump(teams, open(os.path.join(root, 'public/teams.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(len(teams), 'teams')

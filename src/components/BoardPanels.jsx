@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Photo from './Photo.jsx';
 import { ago, countryName, flag, plural, visitorId } from '../lib/board.js';
-import { surname } from '../lib/engine.js';
+import { shortName } from '../lib/engine.js';
 
 function Panel({ title, live, children, foot }) {
   return (
@@ -14,10 +14,10 @@ function Panel({ title, live, children, foot }) {
 }
 const Empty = ({ ok, children }) => <p className="bp-empty">{ok ? children : 'Votes appear here once the site is online.'}</p>;
 
-export function TopPlayers({ board, ok, ctx, n = 5 }) {
+export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players' }) {
   const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id]).slice(0, n);
   return (
-    <Panel title="Top players" foot={<Link className="bp-more" to="/leaderboard">View full leaderboard</Link>}>
+    <Panel title={title} foot={<Link className="bp-more" to="/leaderboard">View full leaderboard</Link>}>
       {rows.length ? (
         <ol className="bp-list">
           {rows.map((r, i) => {
@@ -26,7 +26,7 @@ export function TopPlayers({ board, ok, ctx, n = 5 }) {
               <li key={r.id}>
                 <span className="rk">{i + 1}</span>
                 <span className="av"><Photo player={p} /></span>
-                <span className="who"><b>{p.name}</b><small>{p.pos}</small></span>
+                <span className="who"><b>{p.name}</b><small>{p.team ? p.country : p.pos}</small></span>
                 <span className="num">{plural(r.w, 'vote')}</span>
               </li>
             );
@@ -37,8 +37,9 @@ export function TopPlayers({ board, ok, ctx, n = 5 }) {
   );
 }
 
-export function LiveVotes({ board, ok, ctx, n = 8 }) {
-  const rows = board.feed.slice(0, n);
+// byId: players and teams together, so the feed can name both.
+export function LiveVotes({ board, ok, byId, n = 8 }) {
+  const rows = board.feed.filter(f => byId[f.w] && byId[f.l]).slice(0, n);
   return (
     <Panel title="Live votes" live>
       {rows.length ? (
@@ -48,7 +49,7 @@ export function LiveVotes({ board, ok, ctx, n = 8 }) {
               <span className="fl" aria-hidden="true">{flag(f.c)}</span>
               <span>
                 <b>{f.u && f.u === visitorId ? 'You' : 'Someone'}</b> from {countryName(f.c)} picked{' '}
-                <b className="hl">{surname(ctx.byId[f.w].name)}</b> over {surname(ctx.byId[f.l].name)}
+                <b className="hl">{shortName(byId[f.w])}</b> over {shortName(byId[f.l])}
                 <small>{ago(f.t)}</small>
               </span>
             </li>

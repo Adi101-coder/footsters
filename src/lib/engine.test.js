@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeCtx, newRun, pick, skip, grp, surname, compare, valid, makeQueue } from './engine.js';
+import { makeCtx, newRun, pick, skip, grp, surname, compare, valid, makeQueue, TEAM_MODES, shortName } from './engine.js';
 
 // A small fake squad: every group, a few old players, two finale players, one rivalry.
 let n = 0;
@@ -129,4 +129,28 @@ test('stages count up through the groups and knocked-out players are remembered'
   assert.ok(S.stage >= 6 && S.stage <= S.stages + 2);
   assert.equal(S.out.length, 10);
   assert.equal(S.outN, P.length - 1 - 6);
+});
+
+test('peak teams: clubs face clubs, nations face nations, women face women', () => {
+  const T = [];
+  const team = (club, season, pos, score, w) => T.push({ id: `t-${club}-${season}`, club, season, name: `${club} ${season}`, pos, country: 'X', score, team: 1, stars: [], tag: 't', note: 'who won', ...(w ? { w: 1 } : {}) });
+  for (let i = 1; i <= 8; i++) team('Club' + i, '200' + i, 'Club', i);
+  for (let i = 1; i <= 6; i++) team('Nation' + i, '199' + i, 'National team', i + 2);
+  for (let i = 1; i <= 4; i++) team('Women' + i, '201' + i, i % 2 ? 'Club' : 'National team', i + 3, true);
+  const tctx = makeCtx(T, {}, [], { modes: TEAM_MODES, last: 'club' });
+  for (let r = 0; r < 20; r++) {
+    const S = newRun(tctx, 'all');
+    let guard = 0;
+    while (!S.done && guard++ < 200) {
+      const [a, b] = S.pair, champ = S.champ;
+      if (!champ || (a !== champ && b !== champ)) assert.equal(grp(tctx, a), grp(tctx, b));
+      const why = pick(tctx, S, Math.random() < 0.5 ? 0 : 1);
+      assert.equal(S.why.type, 'team');
+    }
+    assert.ok(S.done);
+    assert.equal(S.stages, 3);
+  }
+  const S = newRun(tctx, 'women');
+  for (const id of S.pair) assert.ok(tctx.byId[id].w);
+  assert.equal(shortName(T[0]), "Club1 '01");
 });

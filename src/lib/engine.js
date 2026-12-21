@@ -7,25 +7,32 @@ export const NOW = new Date().getFullYear();
 
 export const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 
-export function makeCtx(players, stats = {}, rivalries = []) {
+// opts.modes: the modes this game offers (players by default); opts.last: the group played last.
+export function makeCtx(players, stats = {}, rivalries = [], opts = {}) {
   return {
     P: players,
     byId: Object.fromEntries(players.map(p => [p.id, p])),
     ST: stats,
     RIV: Object.fromEntries(rivalries.map(r => [pairKey(r.a, r.b), r])),
+    modes: opts.modes || MODES,
+    last: opts.last || 'fwd',
   };
 }
 
 // Fair face-offs: goalkeepers only face goalkeepers, defenders defenders, midfielders midfielders,
 // forwards forwards. Women face women: attackers (forwards and midfielders) against each other,
 // defenders and goalkeepers against each other.
-const GROUP = { Goalkeeper: 'gk', Defender: 'def', Midfielder: 'mid', Forward: 'fwd' };
+// Peak teams work the same way: clubs face clubs, national teams face national teams, and women's
+// teams face each other.
+const GROUP = { Goalkeeper: 'gk', Defender: 'def', Midfielder: 'mid', Forward: 'fwd', Club: 'club', 'National team': 'nation' };
 export const GNAME = {
   gk: 'goalkeepers', def: 'defenders', mid: 'midfielders', fwd: 'forwards',
   'w-att': "women's forwards and midfielders", 'w-def': "women's defenders and goalkeepers",
+  club: 'club sides', nation: 'national teams', 'w-team': "women's teams",
 };
 export function grp(ctx, id) {
   const p = ctx.byId[id], g = GROUP[p.pos] || 'fwd';
+  if (p.team) return p.w ? 'w-team' : g;
   return p.w ? (g === 'gk' || g === 'def' ? 'w-def' : 'w-att') : g;
 }
 
@@ -41,7 +48,13 @@ export const MODES = [
   { key: 'mid', label: 'Midfielders only', test: p => p.pos === 'Midfielder' && !p.w },
   { key: 'fwd', label: 'Forwards only', test: p => p.pos === 'Forward' && !p.w },
 ];
-export const modeOf = k => MODES.find(m => m.key === k) || MODES[0];
+export const TEAM_MODES = [
+  { key: 'all', label: 'All teams', test: () => true },
+  { key: 'clubs', label: 'Club sides', test: p => p.pos === 'Club' && !p.w },
+  { key: 'nations', label: 'National teams', test: p => p.pos === 'National team' && !p.w },
+  { key: 'women', label: "Women's teams", test: p => !!p.w },
+];
+export const modeOf = (k, ctx) => { const list = ctx?.modes || MODES; return list.find(m => m.key === k) || list[0]; };
 
 const isFin = (ctx, id) => ctx.byId[id].score >= 11;
 const isOld = (ctx, id) => (ctx.ST[id]?.last ?? NOW) < 2000;
@@ -68,7 +81,7 @@ function setKind(S, k) {
 // A run: every recent player plus a few old ones, ordered from lowest career standing to highest
 // (shuffled within a standing). The finale players (standing 11) always come last.
 export function makeQueue(ctx, mode, rand = Math.random) {
-  const m = modeOf(mode), pool = ctx.P.filter(p => m.test(p, ctx)), cap = mode === 'legends' ? Infinity : OLD_MAX;
+  const m = modeOf(mode, ctx), pool = ctx.P.filter(p => m.test(p, ctx)), cap = mode === 'legends' ? Infinity : OLD_MAX;
   const old = shuffle(pool.filter(p => isOld(ctx, p.id) && p.score < 11), rand).slice(0, cap).map(p => p.id);
   const ids = pool.filter(p => !isOld(ctx, p.id) || p.score >= 11).map(p => p.id).concat(old);
   const q = ids.map(id => [id, ctx.byId[id].score, rand()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
@@ -118,7 +131,7 @@ function take(ctx, S, champ) {
 // forwards, then the finale players.
 export function order(ctx, S) {
   const q = S.queue, early = q.filter(id => !isFin(ctx, id));
-  return [...early.filter(id => grp(ctx, id) !== 'fwd'), ...early.filter(id => grp(ctx, id) === 'fwd'), ...q.filter(id => isFin(ctx, id))];
+  return [...early.filter(id => grp(ctx, id) !== ctx.last), ...early.filter(id => grp(ctx, id) === ctx.last), ...q.filter(id => isFin(ctx, id))];
 }
 export const nextKind = (ctx, S) => { const a = order(ctx, S)[0]; return a ? grp(ctx, a) : null; };
 
@@ -156,6 +169,7 @@ const STATS = [ // key, label, groups it applies to, needed by both players to c
 ];
 const val = (s, k) => (k === 'gpg' ? (s.apps ? s.goals / s.apps : null) : s[k]);
 export function compare(ctx, win, lose) {
+  if (ctx.byId[lose].team) return { type: 'team', win, lose };
   const a = ctx.ST[win] || {}, b = ctx.ST[lose] || {}, gw = grp(ctx, win), gl = grp(ctx, lose);
   let best = null, lead = null;
   for (const st of STATS) {
@@ -204,7 +218,7 @@ export function skip(ctx, S) {
 }
 
 export function newRun(ctx, mode = 'all', rand = Math.random) {
-  const S = fresh(modeOf(mode).key);
+  const S = fresh(modeOf(mode, ctx).key);
   S.queue = makeQueue(ctx, S.mode, rand);
   S.stages = new Set(S.queue.map(id => grp(ctx, id))).size;
   if (newPair(ctx, S)) note(ctx, S);
@@ -241,4 +255,6 @@ export function surname(name) {
   while (i > 1 && PARTICLE.test(w[i - 1])) i--;
   return w.slice(i).join(' ');
 }
+// What to call a player or team in short messages: "Messi", "Barcelona '09".
+export const shortName = p => (p.team ? `${p.club} '${p.season.slice(-2)}` : surname(p.name));
 export const fmtStat = (k, v) => (k === 'gpg' ? v.toFixed(2) : v.toLocaleString('en'));

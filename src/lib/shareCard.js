@@ -37,10 +37,21 @@ export async function makeCard({ player, beaten, modeLabel, credit }) {
   const bx = 230, by = 185, bw = 620, bh = 730;
   x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, 22); x.clip();
   x.fillStyle = '#24242c'; x.fillRect(bx, by, bw, bh);
+  // Fit an image into a box like object-fit: cover, focused a little above the middle.
+  const cover = (im, X, Y, w, h) => {
+    const s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s;
+    x.drawImage(im, (im.width - sw) / 2, Math.max(0, (im.height - sh) * 0.18), sw, sh, X, Y, w, h);
+  };
   try {
-    const im = await loadImg(photoURL(player.id));
-    const s = Math.max(bw / im.width, bh / im.height), sw = bw / s, sh = bh / s;
-    x.drawImage(im, (im.width - sw) / 2, Math.max(0, (im.height - sh) * 0.18), sw, sh, bx, by, bw, bh);
+    if (player.stars) {  // a peak team: its stars' photos in a grid, like on the site
+      const ims = (await Promise.all(player.stars.slice(0, 4).map(id => loadImg(photoURL(id)).catch(() => null)))).filter(Boolean);
+      const n = ims.length, g = 6;
+      if (!n) throw new Error('no photos');
+      if (n === 1) cover(ims[0], bx, by, bw, bh);
+      else if (n === 2) ims.forEach((im, i) => cover(im, bx + i * (bw + g) / 2, by, (bw - g) / 2, bh));
+      else if (n === 3) { cover(ims[0], bx, by, (bw - g) / 2, bh); cover(ims[1], bx + (bw + g) / 2, by, (bw - g) / 2, (bh - g) / 2); cover(ims[2], bx + (bw + g) / 2, by + (bh + g) / 2, (bw - g) / 2, (bh - g) / 2); }
+      else ims.forEach((im, i) => cover(im, bx + (i % 2) * (bw + g) / 2, by + Math.floor(i / 2) * (bh + g) / 2, (bw - g) / 2, (bh - g) / 2));
+    } else cover(await loadImg(photoURL(player.id)), bx, by, bw, bh);
   } catch {
     x.fillStyle = '#fff'; x.font = '900 200px Archivo';
     x.fillText(player.name.split(' ').map(w => w[0]).join('').slice(0, 2), W / 2, by + bh / 2 + 70);
@@ -50,7 +61,7 @@ export async function makeCard({ player, beaten, modeLabel, credit }) {
   let fs = 96; x.font = `900 ${fs}px Archivo`;
   while (x.measureText(player.name.toUpperCase()).width > 960 && fs > 50) { fs -= 4; x.font = `900 ${fs}px Archivo`; }
   x.fillStyle = '#fff'; x.fillText(player.name.toUpperCase(), W / 2, by + bh + 105);
-  x.fillStyle = '#c9c9cf'; x.font = '500 32px Inter'; x.fillText(`${player.country} · ${player.pos}`, W / 2, by + bh + 152);
+  x.fillStyle = '#c9c9cf'; x.font = '500 32px Inter'; x.fillText(player.team ? player.tag : `${player.country} · ${player.pos}`, W / 2, by + bh + 152);
   if (beaten.length) {
     const last = beaten.slice(-4), more = beaten.length - last.length;
     x.font = '600 28px Inter'; x.fillStyle = '#ffcd00';

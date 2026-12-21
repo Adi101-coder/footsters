@@ -6,12 +6,13 @@ import { LiveVotes } from '../components/BoardPanels.jsx';
 import Photo from '../components/Photo.jsx';
 
 const TABS = [
-  ['all', 'All', () => true],
+  ['all', 'All players', p => !p.team],
   ['gk', 'Goalkeepers', p => p.pos === 'Goalkeeper' && !p.w],
   ['def', 'Defenders', p => p.pos === 'Defender' && !p.w],
   ['mid', 'Midfielders', p => p.pos === 'Midfielder' && !p.w],
   ['fwd', 'Forwards', p => p.pos === 'Forward' && !p.w],
-  ['w', 'Women', p => !!p.w],
+  ['w', 'Women', p => !!p.w && !p.team],
+  ['teams', 'Peak teams', p => !!p.team],
 ];
 
 // Everyone's picks added up: players ranked by how often they were picked, and picks per country.
@@ -23,7 +24,7 @@ export default function Leaderboard() {
   const { hash } = useLocation();
   useEffect(() => { if (hash === '#countries' && loaded) document.getElementById('countries')?.scrollIntoView(); }, [hash, loaded]);
   if (!data) return <main className="page"><p className="sub">Loading…</p></main>;
-  const ctx = data.ctx, test = TABS.find(t => t[0] === tab)[2];
+  const ctx = { byId: data.byId }, test = TABS.find(t => t[0] === tab)[2];
   const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id] && test(ctx.byId[r.id]));
   const top = rows[0]?.w || 1;
   return (
@@ -32,7 +33,7 @@ export default function Leaderboard() {
         <div>
           <span className="eyebrow">Community</span>
           <h1>Leaderboard</h1>
-          <p className="sub">Every pick by every player, added up. A vote is one time a player was picked over another.</p>
+          <p className="sub">Every pick by every player, added up. A vote is one time a player or team was picked over another.</p>
         </div>
         <Link className="btn go" to="/">Play now</Link>
       </div>
@@ -40,7 +41,7 @@ export default function Leaderboard() {
       <div className="figs panel">
         <div><b>{board.total.toLocaleString('en')}</b><span>votes so far</span></div>
         <div><b>{board.today.toLocaleString('en')}</b><span>votes today</span></div>
-        <div><b>{board.players.filter(r => r.w > 0).length}</b><span>players with votes</span></div>
+        <div><b>{board.players.filter(r => r.w > 0).length}</b><span>players and teams with votes</span></div>
         <div><b>{board.countries.length}</b><span>countries voting</span></div>
       </div>
 
@@ -60,7 +61,7 @@ export default function Leaderboard() {
                       <tr key={r.id}>
                         <td className="rk">{i + 1}</td>
                         <td><span className="pl"><span className="av"><Photo player={p} lazy /></span><span><b>{p.name}</b><small>{p.country}</small></span></span></td>
-                        <td className="hide-s">{p.pos}</td>
+                        <td className="hide-s">{p.team ? (p.w ? "Women's team" : p.pos) : p.pos}</td>
                         <td><span className="votes"><b>{r.w.toLocaleString('en')}</b><span className="bar"><i style={{ width: (r.w / top) * 100 + '%' }} /></span></span></td>
                         <td className="hide-s">{rate}%</td>
                       </tr>
@@ -82,7 +83,7 @@ export default function Leaderboard() {
               </ol>
             ) : <p className="bp-empty">{ok ? 'No votes yet.' : 'Votes appear here once the site is online.'}</p>}
           </section>
-          <LiveVotes board={board} ok={ok} ctx={ctx} n={12} />
+          <LiveVotes board={board} ok={ok} byId={data.byId} n={12} />
         </aside>
       </div>
     </main>

@@ -9,8 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { redis } from './store.js';
 
-const players = JSON.parse(readFileSync(new URL('../../public/players.json', import.meta.url), 'utf8'));
-const IDS = new Set(players.map(p => p.id));
+const read = f => JSON.parse(readFileSync(new URL('../../public/' + f, import.meta.url), 'utf8'));
+const IDS = new Set([...read('players.json'), ...read('teams.json')].map(p => p.id)); // players and peak teams
 const PER_MINUTE = 90; // picks one visitor can record in a minute
 const day = () => new Date().toISOString().slice(0, 10);
 
