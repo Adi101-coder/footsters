@@ -165,10 +165,20 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 .vs span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ink); border: 4px solid #fff; font: 900 26px var(--head); font-stretch: 70%; color: #fff; box-shadow: 0 0 0 4px var(--red), 0 10px 26px rgba(0, 0, 0, .35); }
 
 /* Champion */
-.crown { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 36px; align-items: center; text-align: left; margin-top: 0; padding: 28px; width: 100%; }
+.crown { display: grid; grid-template-columns: minmax(180px, 340px) minmax(0, 1fr); gap: 36px; align-items: center; text-align: left; margin-top: 0; padding: 28px; width: 100%; }
 .crown .card { aspect-ratio: 4 / 5; overflow: hidden; background: #ececea; box-shadow: var(--shadow-lg); }
 .crown .k { display: inline-block; color: var(--ink); background: var(--yellow); font: 900 14px var(--head); font-stretch: 80%; text-transform: uppercase; letter-spacing: .1em; margin: 0; padding: 5px 12px; }
-.crown h2 { font-size: clamp(40px, 5.5vw, 68px); margin: 14px 0 6px; }
+.crown h2 { font-size: clamp(30px, 7cqi, 68px); margin: 14px 0 6px; overflow-wrap: break-word; }
+.crown > * { min-width: 0; }
+/* The champion screen sizes itself to the middle column, not the window: on a narrow column the card
+   goes above the text, so long names ("Barcelona 2014–15") and the buttons never spill out. */
+.play { container-type: inline-size; }
+@container (max-width: 700px) {
+  .crown { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; gap: 22px; }
+  .crown .card { width: min(300px, 80%); }
+  .crown h2 { font-size: clamp(30px, 10cqi, 60px); }
+  .acts { justify-content: center; }
+}
 .beat b { color: var(--ink); }
 .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 
@@ -338,3 +348,4 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
   .live-pill { display: none; }
   .play-wrap { padding-top: 12px; }
 }
+.nobr { white-space: nowrap; }

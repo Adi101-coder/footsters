@@ -289,7 +289,7 @@ function Champion({ ctx, S, onAgain }) {
       <div className="card">{card ? <img src={card.url} alt={`Share card: ${p.name}, champion of this run`} /> : <Photo player={p} />}</div>
       <div>
         <p className="k">Champion of this run{modeLabel && ' · ' + modeLabel}</p>
-        <h2>{p.name}</h2>
+        <h2>{p.team ? <>{p.club} <span className="nobr">{p.season}</span></> : p.name}</h2>
         <p className="beat">{p.country} · {p.pos}.{' '}
           {names.length > 0 && <>Beat <b>{names.slice(-5).join(', ')}</b>{names.length > 5 && ` and ${names.length - 5} more`} on the way.</>}
         </p>
