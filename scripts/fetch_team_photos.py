@@ -6,7 +6,8 @@ Usage: python3 scripts/fetch_team_photos.py"""
 import json, os, re, subprocess, time, urllib.parse
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 UA = 'footsters-builder/1.0 (fan-made hobby site)'
-FREE = re.compile(r'^(CC BY(-SA)? [0-9.]+( [A-Z]+)?|CC0|Public domain|PD.*)$', re.I)
+# Free licences only. "Attribution" is Commons' attribution-only licence (e.g. Italian Presidency photos).
+FREE = re.compile(r'^(CC BY(-SA)? [0-9.]+( [A-Z]+)?|CC0|Public domain|PD.*|Attribution)$', re.I)
 
 def api(params):
     q = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({**params, 'format': 'json'})
