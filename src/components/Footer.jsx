@@ -7,7 +7,8 @@ export default function Footer() {
       <div className="foot-in">
         <Link className="brand" to="/"><Ball size={26} /><span>Footy<em>Mash</em></span></Link>
         <nav aria-label="Footer">
-          <Link to="/play">Play</Link>
+          <Link to="/">Play</Link>
+          <Link to="/leaderboard">Leaderboard</Link>
           <Link to="/players">Players</Link>
           <Link to="/about">About &amp; credits</Link>
         </nav>

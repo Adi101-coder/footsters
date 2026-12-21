@@ -9,7 +9,9 @@ Pick the better footballer, two at a time. The one you pick stays on, the other 
 - **A number after every pick**: a short note names a career number (league goals or appearances, international caps or goals) where the player you didn't pick had the edge
 - **Famous moments**: when two players with history meet, a "btw you know what" note tells the story
 - **Modes**: all players, playing today, legends, Brazil vs Argentina, women's football, or a single position
+- **Leaderboard**: every pick is a vote. The game page shows the top players, a live feed of picks ("Someone from India picked Messi over Ronaldo") and the top countries; `/leaderboard` has the full ranking with win rates
 - **Crowd votes and a champion card**: after each pick a bar shows how many people made the same call, and the champion gets a shareable image
+- **Straight into the game**: `/` is the game; there's no landing page
 
 ## Stack
 
@@ -19,9 +21,13 @@ React 19 + React Router, built with Vite. The site is static. One Vercel serverl
 | --- | --- |
 | `src/lib/engine.js` | The whole game as plain functions: building a run, choosing challengers, picks, stat notes. Tested in `engine.test.js` |
 | `src/pages/Play.jsx` | The game page (click a card, or ← → keys; S skips a pair). The run is saved in localStorage |
-| `src/pages/Home.jsx`, `Players.jsx`, `About.jsx` | Home, searchable player gallery, about page with photo credits |
+| `src/pages/Leaderboard.jsx` | Full community ranking, countries and live feed |
+| `src/pages/Players.jsx`, `About.jsx` | Searchable player gallery, about page with photo credits |
+| `src/components/BoardPanels.jsx`, `src/lib/board.js` | Top players / live votes / top countries panels, polled every 10 s |
 | `src/lib/shareCard.js` | Draws the 1080×1350 champion card on a canvas |
-| `api/vote.js` | `POST /api/vote {w, l}`: records a pick, returns the head-to-head counts |
+| `api/vote.js` | `POST /api/vote {w, l, u}`: records a pick (head-to-head, leaderboard, feed, country), returns the head-to-head counts |
+| `api/leaderboard.js` | `GET /api/leaderboard`: ranked players, countries, latest 20 picks, today's and total votes |
+| `api/_lib/` | Shared vote logic and the store: Upstash Redis on Vercel, in memory elsewhere |
 | `public/` | `players.json`, `stats.json`, `credits.json`, `rivalries.json` and `img/` |
 
 ## Run it
@@ -33,7 +39,7 @@ npm test         # engine tests
 npm run build    # static site in dist/
 ```
 
-The crowd-vote line only appears when `/api/vote` works, which needs Vercel and an Upstash Redis store (connect one in the project's Storage tab). Without it the game works fine and just doesn't show the line.
+In `npm run dev` the API runs inside the Vite server with an in-memory store, so the leaderboard works locally (and resets when the server restarts; local votes count as India, or set `DEV_COUNTRY`). On Vercel, connect an Upstash Redis store in the project's Storage tab; voters' countries come from Vercel's IP country header.
 
 ## Data
 

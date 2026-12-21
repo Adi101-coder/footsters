@@ -22,7 +22,17 @@ export default function About() {
         <li><b>A number after every pick.</b> A short note names a career number where the player you didn't pick had the edge: league goals and appearances, or international caps and goals.</li>
         <li><b>What everyone else thinks.</b> After each pick a bar shows how many other people made the same call.</li>
       </ul>
-      <p><Link className="btn go" to="/play">Play now</Link></p>
+      <h2>The ladder</h2>
+      <p>Every run climbs one position at a time, from rising names to the all-time greats, and ends the same way.</p>
+      <ol className="ladder">
+        {[['Goalkeepers', 'Yashin, Buffon, Casillas, Neuer'], ['Defenders', 'Maldini, Beckenbauer, Cafu, Ramos'],
+          ['Midfielders', 'Zidane, Xavi, Iniesta, Modrić'], ['Women', 'Marta, Hamm, Putellas, Bonmatí'],
+          ['Forwards', 'Pelé, Maradona, Cruyff, Ronaldo'], ['The finale', 'Messi and Cristiano Ronaldo, every run']]
+          .map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
+      </ol>
+      <h2>The leaderboard</h2>
+      <p>Every pick anyone makes counts as a vote for that player. The <Link to="/leaderboard">leaderboard</Link> adds them up, with a live feed of the latest picks and the countries voting most. Votes are anonymous: only your country is shown, worked out from your connection.</p>
+      <p><Link className="btn go" to="/">Play now</Link></p>
       <h2>Small print</h2>
       <p>Career standings are a fan's judgement, not official rankings. Numbers come from each player's Wikipedia infobox and cover league games only, so they may lag behind the latest matches. FootyMash is a fan-made project and isn't affiliated with FIFA, any league, club or player.</p>
       <details className="credits">

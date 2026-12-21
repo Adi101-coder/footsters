@@ -6,10 +6,10 @@ export default function Nav() {
     <header className="nav">
       <Link className="brand" to="/"><Ball /><span>Footy<em>Mash</em></span></Link>
       <nav className="links" aria-label="Main">
-        <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/" end>Play</NavLink>
+        <NavLink to="/leaderboard">Leaderboard</NavLink>
         <NavLink to="/players">Players</NavLink>
         <NavLink to="/about">About</NavLink>
-        <NavLink to="/play" className={({ isActive }) => 'cta' + (isActive ? ' active' : '')}>Play now</NavLink>
       </nav>
     </header>
   );

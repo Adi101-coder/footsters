@@ -1,0 +1,80 @@
+import { Link } from 'react-router-dom';
+import Photo from './Photo.jsx';
+import { ago, countryName, flag, plural, visitorId } from '../lib/board.js';
+import { surname } from '../lib/engine.js';
+
+function Panel({ title, live, children, foot }) {
+  return (
+    <section className="bp panel">
+      <h2 className="bp-h">{live && <i className="dot" />}{title}</h2>
+      {children}
+      {foot}
+    </section>
+  );
+}
+const Empty = ({ ok, children }) => <p className="bp-empty">{ok ? children : 'Votes appear here once the site is online.'}</p>;
+
+export function TopPlayers({ board, ok, ctx, n = 5 }) {
+  const rows = board.players.filter(r => ctx.byId[r.id]).slice(0, n);
+  return (
+    <Panel title="Top players" foot={<Link className="bp-more" to="/leaderboard">View full leaderboard</Link>}>
+      {rows.length ? (
+        <ol className="bp-list">
+          {rows.map((r, i) => {
+            const p = ctx.byId[r.id];
+            return (
+              <li key={r.id}>
+                <span className="rk">{i + 1}</span>
+                <span className="av"><Photo player={p} /></span>
+                <span className="who"><b>{p.name}</b><small>{p.pos}</small></span>
+                <span className="num">{plural(r.w, 'vote')}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : <Empty ok={ok}>No votes yet. Make the first pick.</Empty>}
+    </Panel>
+  );
+}
+
+export function LiveVotes({ board, ok, ctx, n = 8 }) {
+  const rows = board.feed.slice(0, n);
+  return (
+    <Panel title="Live votes" live>
+      {rows.length ? (
+        <ul className="bp-feed">
+          {rows.map(f => (
+            <li key={f.t + f.w + f.l + f.u}>
+              <span className="fl" aria-hidden="true">{flag(f.c)}</span>
+              <span>
+                <b>{f.u && f.u === visitorId ? 'You' : 'Someone'}</b> from {countryName(f.c)} picked{' '}
+                <b className="hl">{surname(ctx.byId[f.w].name)}</b> over {surname(ctx.byId[f.l].name)}
+                <small>{ago(f.t)}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : <Empty ok={ok}>No votes yet.</Empty>}
+    </Panel>
+  );
+}
+
+export function TopCountries({ board, ok, n = 5 }) {
+  const rows = board.countries.slice(0, n);
+  return (
+    <Panel title="Top countries" foot={board.countries.length > n && <Link className="bp-more" to="/leaderboard#countries">See all countries</Link>}>
+      {rows.length ? (
+        <ol className="bp-list">
+          {rows.map((c, i) => (
+            <li key={c.code}>
+              <span className="rk">{i + 1}</span>
+              <span className="fl" aria-hidden="true">{flag(c.code)}</span>
+              <span className="who"><b>{countryName(c.code)}</b></span>
+              <span className="num">{plural(c.n, 'vote')}</span>
+            </li>
+          ))}
+        </ol>
+      ) : <Empty ok={ok}>No votes yet.</Empty>}
+    </Panel>
+  );
+}

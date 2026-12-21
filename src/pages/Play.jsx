@@ -4,6 +4,8 @@ import { useData, useTitle, photoURL, loadCredits } from '../lib/data.js';
 import { MODES, modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, surname, fmtStat } from '../lib/engine.js';
 import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
+import { TopPlayers, LiveVotes, TopCountries } from '../components/BoardPanels.jsx';
+import { useBoard, visitorId } from '../lib/board.js';
 
 const KEY = 'footymash.v1'; // bump when the order or the players change, so saved runs restart
 
@@ -11,13 +13,14 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch
 const save = S => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 export default function Play() {
-  useTitle('Play FootyMash');
+  useTitle("FootyMash: who's the better footballer?");
   const { data, error } = useData();
   const ctx = data?.ctx;
   const [S, setS] = useState(null);
   const [flash, setFlash] = useState(null);  // which card just won, for the pulse
   const [crowd, setCrowd] = useState(null);  // what everyone else picked for the last pair
   const [params, setParams] = useSearchParams();
+  const { board, ok: boardOk, refresh } = useBoard();
   const voteSeq = useRef(0);
   const preloaded = useRef(new Map());
 
@@ -50,11 +53,15 @@ export default function Play() {
   const vote = useCallback((win, lose) => {
     const n = ++voteSeq.current;
     setCrowd(null);
-    fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ w: win, l: lose }) })
+    fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ w: win, l: lose, u: visitorId }) })
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (d && n === voteSeq.current && typeof d.w === 'number') setCrowd({ win, lose, w: d.w, l: d.l }); })
+      .then(d => {
+        if (!d) return;
+        refresh();
+        if (n === voteSeq.current && typeof d.w === 'number') setCrowd({ win, lose, w: d.w, l: d.l });
+      })
       .catch(() => {});
-  }, []);
+  }, [refresh]);
 
   const choose = useCallback(side => {
     if (!S || S.done || !S.pair) return;
@@ -89,16 +96,18 @@ export default function Play() {
     return () => removeEventListener('keydown', onKey);
   }, [choose, doSkip]);
 
-  if (error) return <main className="play"><p className="msg">Couldn't load the player list. Reload the page to try again.</p></main>;
-  if (!ctx || !S) return <main className="play"><p className="msg">Loading players…</p></main>;
+  if (error) return <main className="play-wrap"><p className="msg">Couldn't load the player list. Reload the page to try again.</p></main>;
+  if (!ctx || !S) return <main className="play-wrap"><p className="msg">Loading players…</p></main>;
 
   const rival = !S.done && S.riv && ctx.RIV[S.riv];
   return (
-    <main className="play">
+    <main className="play-wrap">
+    <aside className="side left"><TopPlayers board={board} ok={boardOk} ctx={ctx} /></aside>
+    <div className="play">
       <header className="play-head">
         <h1>Who's the better footballer?</h1>
         <div className="sub">
-          <p>Click your pick. They stay on until you choose someone else, and challengers come one position at a time.</p>
+          <p>Click your pick. They stay on, and the challengers get tougher.</p>
           <label className="mode">Mode{' '}
             <select value={S.mode} onChange={e => restart(e.target.value)}>
               {MODES.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
@@ -134,6 +143,17 @@ export default function Play() {
           </div>
         </>
       )}
+
+      <div className="strip panel">
+        <div><span>Votes today</span><b>{boardOk ? board.today.toLocaleString('en') : '–'}</b></div>
+        <div><span>Players left in your run</span><b>{S.done ? 0 : S.queue.length}</b></div>
+        <div><span>Your pick's streak</span><b>{S.done ? '🏆' : S.streak}</b></div>
+      </div>
+    </div>
+    <aside className="side right">
+      <LiveVotes board={board} ok={boardOk} ctx={ctx} />
+      <TopCountries board={board} ok={boardOk} />
+    </aside>
     </main>
   );
 }
@@ -186,7 +206,7 @@ function Champion({ ctx, S, onAgain }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.id, S.mode]);
 
-  const shareURL = location.origin + '/play' + (S.mode !== 'all' ? '?mode=' + S.mode : '');
+  const shareURL = location.origin + '/' + (S.mode !== 'all' ? '?mode=' + S.mode : '');
   const text = `My FootyMash champion${modeLabel ? ' (' + modeLabel + ')' : ''}: ${p.name}. Who's yours?`;
   const share = async () => {
     const withFile = card && { files: [card.file], text: text + ' ' + shareURL };
