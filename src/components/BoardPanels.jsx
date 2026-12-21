@@ -15,7 +15,7 @@ function Panel({ title, live, children, foot }) {
 const Empty = ({ ok, children }) => <p className="bp-empty">{ok ? children : 'Votes appear here once the site is online.'}</p>;
 
 export function TopPlayers({ board, ok, ctx, n = 5 }) {
-  const rows = board.players.filter(r => ctx.byId[r.id]).slice(0, n);
+  const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id]).slice(0, n);
   return (
     <Panel title="Top players" foot={<Link className="bp-more" to="/leaderboard">View full leaderboard</Link>}>
       {rows.length ? (

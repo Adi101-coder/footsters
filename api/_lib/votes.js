@@ -5,6 +5,7 @@
 //   lb:c        zset   picks per country (from Vercel's IP country header)
 //   feed        list   the last 50 picks, newest first: {w, l, c, t, u}
 //   day:<date>  count  picks today (UTC); total: all picks
+//   online      zset   visitor id -> last time their game page checked in (for the "online" count)
 import { readFileSync } from 'node:fs';
 import { redis } from './store.js';
 
@@ -41,12 +42,19 @@ export async function recordVote(body, ip, country) {
 
 const pairs = flat => { const out = []; for (let i = 0; i < flat.length; i += 2) out.push([flat[i], Number(flat[i + 1])]); return out; };
 
-export async function leaderboard() {
-  const [w, l, c, feed, today, total] = await redis([
+const ONLINE_MS = 60000; // seen in the last minute counts as online
+
+// u: the visitor's anonymous id, if their page is checking in.
+export async function leaderboard(u) {
+  const now = Date.now(), seen = [];
+  if (typeof u === 'string' && /^[a-z0-9]{6,16}$/.test(u)) seen.push(['ZADD', 'online', String(now), u]);
+  const r = await redis([
     ['ZREVRANGE', 'lb:w', '0', '-1', 'WITHSCORES'], ['ZRANGE', 'lb:l', '0', '-1', 'WITHSCORES'],
     ['ZREVRANGE', 'lb:c', '0', '49', 'WITHSCORES'], ['LRANGE', 'feed', '0', '19'],
     ['GET', 'day:' + day()], ['GET', 'total'],
+    ...seen, ['ZREMRANGEBYSCORE', 'online', '0', String(now - ONLINE_MS)], ['ZCOUNT', 'online', String(now - ONLINE_MS), '+inf'],
   ]);
+  const [w, l, c, feed, today, total] = r, online = r[r.length - 1];
   const lost = Object.fromEntries(pairs(l || []));
   const ids = new Set([...pairs(w || []).map(x => x[0]), ...Object.keys(lost)]);
   const won = Object.fromEntries(pairs(w || []));
@@ -58,5 +66,6 @@ export async function leaderboard() {
     feed: (feed || []).map(s => { try { return JSON.parse(s); } catch { return null; } }).filter(f => f && IDS.has(f.w) && IDS.has(f.l)),
     today: Number(today) || 0,
     total: Number(total) || 0,
+    online: Number(online) || 0,
   };
 }

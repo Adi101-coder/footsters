@@ -57,7 +57,13 @@ export function shuffle(a, rand = Math.random) {
 export const fresh = (mode = 'all') => ({
   queue: [], pair: null, champ: null, streak: 0, done: false, why: null, moved: null,
   riv: null, shown: [], beaten: [], mode, kind: null,
+  out: [], outN: 0, stage: 0, stages: 0, // knocked out (latest first), how many, and stage n of N
 });
+
+// Switch to a group of players; a new group is a new stage of the run.
+function setKind(S, k) {
+  if (k && k !== S.kind) { S.kind = k; S.stage = (S.stage || 0) + 1; }
+}
 
 // A run: every recent player plus a few old ones, ordered from lowest career standing to highest
 // (shuffled within a standing). The finale players (standing 11) always come last.
@@ -122,9 +128,9 @@ export function newPair(ctx, S) {
   const q = S.queue, a = order(ctx, S)[0];
   if (!a) { S.done = true; return false; }
   q.splice(q.indexOf(a), 1);
-  S.kind = grp(ctx, a);
+  setKind(S, grp(ctx, a));
   let b = take(ctx, S, a);
-  if (!b) { S.kind = nextKind(ctx, S); b = S.kind && take(ctx, S, a); }
+  if (!b) { const k = nextKind(ctx, S); if (k) { setKind(S, k); b = take(ctx, S, a); } }
   if (!b) { S.done = true; S.champ = a; return false; }
   S.pair = [a, b];
   return true;
@@ -176,11 +182,13 @@ export function pick(ctx, S, side) {
   S.beaten = S.champ === win ? [...S.beaten, lose] : [lose];
   S.streak = S.champ === win ? S.streak + 1 : 1;
   S.champ = win;
+  S.out = [lose, ...(S.out || [])].slice(0, 10);
+  S.outN = (S.outN || 0) + 1;
   let c = take(ctx, S, win);
   if (!c) {
     const from = S.kind, to = nextKind(ctx, S);
     if (to) {
-      S.kind = to;
+      setKind(S, to);
       c = take(ctx, S, win);
       if (c) S.moved = { id: win, from, to };
     }
@@ -198,6 +206,7 @@ export function skip(ctx, S) {
 export function newRun(ctx, mode = 'all', rand = Math.random) {
   const S = fresh(modeOf(mode).key);
   S.queue = makeQueue(ctx, S.mode, rand);
+  S.stages = new Set(S.queue.map(id => grp(ctx, id))).size;
   if (newPair(ctx, S)) note(ctx, S);
   return S;
 }

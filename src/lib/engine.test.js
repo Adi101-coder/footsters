@@ -119,3 +119,14 @@ test('surnames keep particles and known short names', () => {
   assert.equal(surname('Pelé'), 'Pelé');
   assert.equal(surname('Lionel Messi'), 'Messi');
 });
+
+test('stages count up through the groups and knocked-out players are remembered', () => {
+  const S = newRun(ctx, 'all');
+  assert.equal(S.stage, 1);
+  assert.equal(S.stages, 6);
+  let guard = 0;
+  while (!S.done && guard++ < 1000) pick(ctx, S, 0);
+  assert.ok(S.stage >= 6 && S.stage <= S.stages + 2);
+  assert.equal(S.out.length, 10);
+  assert.equal(S.outN, P.length - 1 - 6);
+});

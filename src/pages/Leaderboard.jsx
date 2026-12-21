@@ -24,7 +24,7 @@ export default function Leaderboard() {
   useEffect(() => { if (hash === '#countries' && loaded) document.getElementById('countries')?.scrollIntoView(); }, [hash, loaded]);
   if (!data) return <main className="page"><p className="sub">Loading…</p></main>;
   const ctx = data.ctx, test = TABS.find(t => t[0] === tab)[2];
-  const rows = board.players.filter(r => ctx.byId[r.id] && test(ctx.byId[r.id]));
+  const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id] && test(ctx.byId[r.id]));
   const top = rows[0]?.w || 1;
   return (
     <main className="page lb">
@@ -40,7 +40,7 @@ export default function Leaderboard() {
       <div className="figs panel">
         <div><b>{board.total.toLocaleString('en')}</b><span>votes so far</span></div>
         <div><b>{board.today.toLocaleString('en')}</b><span>votes today</span></div>
-        <div><b>{board.players.length}</b><span>players with votes</span></div>
+        <div><b>{board.players.filter(r => r.w > 0).length}</b><span>players with votes</span></div>
         <div><b>{board.countries.length}</b><span>countries voting</span></div>
       </div>
 

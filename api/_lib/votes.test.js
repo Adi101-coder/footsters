@@ -23,3 +23,9 @@ test('bad picks are refused and floods are not recorded', async () => {
   const b = await leaderboard();
   assert.equal(b.players.find(p => p.id === 'marta').w, 90);
 });
+
+test('online counts visitors whose page checked in during the last minute', async () => {
+  assert.equal((await leaderboard('visitor1')).online, 1);
+  assert.equal((await leaderboard('visitor2')).online, 2);
+  assert.equal((await leaderboard()).online, 2);
+});

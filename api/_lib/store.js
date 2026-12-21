@@ -35,6 +35,9 @@ function memory(commands) {
       case 'ZINCRBY': { const z = zset(k), v = (z.get(a[1]) || 0) + Number(a[0]); z.set(a[1], v); return String(v); }
       case 'ZREVRANGE': return zrange(k, Number(a[0]), Number(a[1]), true);
       case 'ZRANGE': return zrange(k, Number(a[0]), Number(a[1]), false);
+      case 'ZADD': { zset(k).set(a[1], Number(a[0])); return 1; }
+      case 'ZREMRANGEBYSCORE': { const z = zset(k); let n = 0; for (const [m, v] of z) if (v >= Number(a[0]) && v <= Number(a[1])) { z.delete(m); n++; } return n; }
+      case 'ZCOUNT': { let n = 0; for (const v of zset(k).values()) if (v >= Number(a[0]) && (a[1] === '+inf' || v <= Number(a[1]))) n++; return n; }
       case 'LPUSH': { const l = list(k); l.unshift(...a.reverse()); return l.length; }
       case 'LTRIM': { mem.set(k, list(k).slice(Number(a[0]), Number(a[1]) + 1)); return 'OK'; }
       case 'LRANGE': return list(k).slice(Number(a[0]), Number(a[1]) + 1);

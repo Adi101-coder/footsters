@@ -12,7 +12,7 @@ const devApi = {
       if (path !== '/api/vote' && path !== '/api/leaderboard') return next();
       const send = (status, body) => { res.statusCode = status; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)); };
       try {
-        if (path === '/api/leaderboard') return send(200, await leaderboard());
+        if (path === '/api/leaderboard') return send(200, await leaderboard(new URL(req.url, 'http://x').searchParams.get('u')));
         if (req.method !== 'POST') return send(405, { error: 'POST only' });
         let raw = '';
         for await (const chunk of req) raw += chunk;

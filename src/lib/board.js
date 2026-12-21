@@ -9,14 +9,14 @@ export const visitorId = (() => {
   } catch { return ''; }
 })();
 
-const EMPTY = { players: [], countries: [], feed: [], today: 0, total: 0 };
+const EMPTY = { players: [], countries: [], feed: [], today: 0, total: 0, online: 0 };
 const POLL = 10000;
 let shared = { data: null, ok: false };
 const listeners = new Set();
 
 async function fetchBoard() {
   try {
-    const r = await fetch('/api/leaderboard', { cache: 'no-store' });
+    const r = await fetch('/api/leaderboard' + (visitorId ? '?u=' + visitorId : ''), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     shared = { data: await r.json(), ok: true };
   } catch {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useData, useTitle, photoURL, loadCredits } from '../lib/data.js';
-import { MODES, modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, surname, fmtStat } from '../lib/engine.js';
+import { MODES, modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, choose as nextFor, surname, fmtStat } from '../lib/engine.js';
 import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
 import { TopPlayers, LiveVotes, TopCountries } from '../components/BoardPanels.jsx';
@@ -100,14 +100,24 @@ export default function Play() {
   if (!ctx || !S) return <main className="play-wrap"><p className="msg">Loading players…</p></main>;
 
   const rival = !S.done && S.riv && ctx.RIV[S.riv];
+  const kind = S.done ? null : S.kind || grp(ctx, S.pair[0]);
   return (
     <main className="play-wrap">
-    <aside className="side left"><TopPlayers board={board} ok={boardOk} ctx={ctx} /></aside>
+    <aside className="side left">
+      <TopPlayers board={board} ok={boardOk} ctx={ctx} />
+      <LiveVotes board={board} ok={boardOk} ctx={ctx} n={6} />
+    </aside>
     <div className="play">
       <header className="play-head">
+        {boardOk && (
+          <p className="live-pill"><i className="dot" /><b>{board.online.toLocaleString('en')}</b> online<span className="sep">·</span><b>{board.today.toLocaleString('en')}</b> {board.today === 1 ? 'vote' : 'votes'} today</p>
+        )}
+        <p className="kicker">
+          {S.done ? 'Run complete' : <>Stage {S.stage || 1}{S.stages ? ` of ${S.stages}` : ''}<span className="sep">·</span>{GNAME[kind]}</>}
+        </p>
         <h1>Who's the better footballer?</h1>
         <div className="sub">
-          <p>Click your pick. They stay on, and the challengers get tougher.</p>
+          <p>Pick one. Your pick stays on, and the challengers get tougher.</p>
           <label className="mode">Mode{' '}
             <select value={S.mode} onChange={e => restart(e.target.value)}>
               {MODES.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
@@ -121,40 +131,61 @@ export default function Play() {
 
       {S.done ? <Champion ctx={ctx} S={S} onAgain={() => restart(S.mode)} /> : (
         <>
-          <p className="stage">Now playing <b>{GNAME[S.kind || grp(ctx, S.pair[0])]}</b> <span className="keys">← → to pick · S to skip</span></p>
           <div className="arena">
             {[0, 1].map(side => {
-              const id = S.pair[side], p = ctx.byId[id], hot = S.champ === id && S.streak > 0;
+              const id = S.pair[side], p = ctx.byId[id], mine = S.champ === id && S.streak > 0;
               return (
-                <button key={side} className="pick" onClick={() => choose(side)} aria-label={'Pick ' + p.name}>
-                  <div className="ph" key={id}>
-                    <Photo player={p} />
-                    {hot && <span className="tag">{S.streak} {S.streak === 1 ? 'win' : 'wins'} in a row</span>}
-                    <div className="info">
-                      <div className="nm">{p.name}</div>
-                      <div className="meta"><span className="chip c">{p.country}</span><span className="chip">{p.pos}</span></div>
-                    </div>
-                  </div>
+                <button key={side} className={'pick' + (mine ? ' mine' : '')} onClick={() => choose(side)} aria-label={'Pick ' + p.name}>
+                  {mine && <span className="badge">✓ Your pick{S.streak > 1 ? ` · ${S.streak} in a row` : ''}</span>}
+                  <div className="ph" key={id}><Photo player={p} /></div>
+                  <span className="cap" key={'c' + id}>
+                    <span className="nm">{p.name}</span>
+                    <span className="meta">{p.country} · {p.pos}</span>
+                    <span className="pickbtn">Pick {surname(p.name)}</span>
+                  </span>
                   {flash?.side === side && <span className="glow" key={flash.n} />}
                 </button>
               );
             })}
             <div className="vs" aria-hidden="true"><span>VS</span></div>
           </div>
+          <p className="keys">Tip: use ← and → to pick, S to skip a pair</p>
         </>
       )}
-
-      <div className="strip panel">
-        <div><span>Votes today</span><b>{boardOk ? board.today.toLocaleString('en') : '–'}</b></div>
-        <div><span>Players left in your run</span><b>{S.done ? 0 : S.queue.length}</b></div>
-        <div><span>Your pick's streak</span><b>{S.done ? '🏆' : S.streak}</b></div>
-      </div>
     </div>
     <aside className="side right">
-      <LiveVotes board={board} ok={boardOk} ctx={ctx} />
+      <YourRun ctx={ctx} S={S} />
       <TopCountries board={board} ok={boardOk} />
     </aside>
     </main>
+  );
+}
+
+// Our take on "upcoming and past": who's next for your pick, and who you've knocked out.
+function YourRun({ ctx, S }) {
+  const next = S.done || !S.champ ? null : nextFor(ctx, S, S.champ);
+  const out = (S.out || []).filter(id => ctx.byId[id]).slice(0, 4);
+  return (
+    <section className="bp panel">
+      <h2 className="bp-h"><i className="dot blue" />Your run</h2>
+      <div className="run-figs">
+        <div><b>{S.done ? 0 : S.queue.length}</b><span>players left</span></div>
+        <div><b>{S.outN || 0}</b><span>knocked out</span></div>
+        <div><b>{S.done ? '🏆' : S.streak}</b><span>streak</span></div>
+      </div>
+      {next && (
+        <div className="run-block">
+          <p className="run-k">Up next for {surname(ctx.byId[S.champ].name)}</p>
+          <div className="run-row"><span className="av"><Photo player={ctx.byId[next]} /></span><span className="who"><b>{ctx.byId[next].name}</b><small>{ctx.byId[next].country}</small></span></div>
+        </div>
+      )}
+      <div className="run-block">
+        <p className="run-k">Knocked out</p>
+        {out.length ? out.map(id => (
+          <div className="run-row out" key={id}><span className="av"><Photo player={ctx.byId[id]} /></span><span className="who"><b>{ctx.byId[id].name}</b><small>{ctx.byId[id].pos}</small></span></div>
+        )) : <p className="bp-empty tight">Nobody yet. Make your first pick.</p>}
+      </div>
+    </section>
   );
 }
 
