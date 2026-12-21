@@ -1,4 +1,4 @@
-import { photoURL } from './data.js';
+import { photoURL, teamPhotoURL } from './data.js';
 
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 function wrap(x, text, maxW) {
@@ -38,12 +38,16 @@ export async function makeCard({ player, beaten, modeLabel, credit }) {
   x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, 22); x.clip();
   x.fillStyle = '#24242c'; x.fillRect(bx, by, bw, bh);
   // Fit an image into a box like object-fit: cover, focused a little above the middle.
-  const cover = (im, X, Y, w, h) => {
+  // Fit an image into a box like object-fit: cover; fx, fy: the focus point (0-1), as in CSS object-position.
+  const cover = (im, X, Y, w, h, fx = 0.5, fy = 0.18) => {
     const s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s;
-    x.drawImage(im, (im.width - sw) / 2, Math.max(0, (im.height - sh) * 0.18), sw, sh, X, Y, w, h);
+    x.drawImage(im, (im.width - sw) * fx, Math.max(0, (im.height - sh) * fy), sw, sh, X, Y, w, h);
   };
   try {
-    if (player.stars) {  // a peak team: its stars' photos in a grid, like on the site
+    if (player.photo) {  // a peak team's own photo
+      const [fx, fy] = player.photo.split(' ').map(v => parseFloat(v) / 100);
+      cover(await loadImg(teamPhotoURL(player.id)), bx, by, bw, bh, fx, fy);
+    } else if (player.stars) {  // a peak team: its stars' photos in a grid, like on the site
       const ims = (await Promise.all(player.stars.slice(0, 4).map(id => loadImg(photoURL(id)).catch(() => null)))).filter(Boolean);
       const n = ims.length, g = 6;
       if (!n) throw new Error('no photos');

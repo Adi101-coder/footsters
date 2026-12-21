@@ -10,7 +10,7 @@ const PER_MINUTE = 90; // picks one IP can record in a minute
 const VISITOR = /^[a-z0-9]{6,16}$/;
 
 // IPs are never stored: only a salted hash, enough to rate-limit. Set IP_SALT in production.
-const ipHash = ip => createHash('sha256').update((process.env.IP_SALT || 'footsters') + '|' + (ip || 'unknown')).digest('base64url').slice(0, 22);
+const ipHash = ip => createHash('sha256').update((process.env.IP_SALT || 'footsters').trim() + '|' + (ip || 'unknown')).digest('base64url').slice(0, 22);
 
 // Returns [status, body].
 export async function recordVote(body, ip, country) {

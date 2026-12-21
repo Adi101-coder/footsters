@@ -31,7 +31,13 @@ if bad:
     raise SystemExit(f'teams.json names stars who are not in the game: {bad}')
 if len({t['id'] for t in teams}) != len(teams):
     raise SystemExit('teams.json has a duplicate id')
+# Team photos (scripts/fetch_team_photos.py): a team with one shows it, cropped around its focus.
+tcred_path = os.path.join(root, 'public/team-credits.json')
+tcred = json.load(open(tcred_path, encoding='utf-8')) if os.path.exists(tcred_path) else {}
 for t in teams:
+    t.pop('photo', None)
+    if t['id'] in tcred:
+        t['photo'] = tcred[t['id']]['focus']
     t['name'] = f"{t['club']} {t['season']}"
     t['team'] = 1
 json.dump(teams, open(os.path.join(root, 'public/teams.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

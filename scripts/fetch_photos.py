@@ -110,7 +110,7 @@ for i in range(0, len(items), 40):
         ii = (pg.get('imageinfo') or [{}])[0]
         m = ii.get('extmetadata', {})
         byfile[pg['title'].replace(' ', '_')] = dict(
-            author=strip(m.get('Artist', {}).get('value'))[:120] or 'Unknown',
+            author=re.sub(r'^(.+?)\s*\1$', r'\1', strip(m.get('Artist', {}).get('value')))[:120] or 'Unknown',  # Commons sometimes repeats the name
             license=strip(m.get('LicenseShortName', {}).get('value')) or 'See source',
             source=ii.get('descriptionurl', ''))
     for id_, f in chunk:

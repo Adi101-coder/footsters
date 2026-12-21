@@ -1,0 +1,18 @@
+# Peak team photos, picked by hand from Wikimedia Commons (free licences only), checked by eye to show
+# the side celebrating or with the trophy. Columns: team id, Commons file, focus for cropping ("x% y%"),
+# and optionally a note for the credit.
+# Run: python3 scripts/fetch_team_photos.py && python3 scripts/build_players.py
+team-barcelona-2009	Final champions 2008-09 - Triplet.jpg	50% 30%
+team-real-madrid-2017	Visita del Real Madrid a la Real Casa de Correos, como campeones de la Champios League (34979478521).jpg	50% 40%
+team-man-utd-1999	1999 UEFA Champions League celebration.jpg	50% 50%
+team-milan-2007	AC Milan team celebrate.jpg	45% 50%
+team-germany-2014	Germany players celebrate winning the 2014 FIFA World Cup.jpg	50% 35%
+team-france-2018	France champion of the Football World Cup Russia 2018.jpg	50% 45%
+team-argentina-1986	Argentina celebrando copa.jpg	45% 35%
+team-brazil-1970	Pele celebrating 1970.jpg	45% 25%
+team-west-germany-1974	Finale wereldkampioenschap voetbal 1974 in Munchen, West Duitsland tegen Nederla, Bestanddeelnr 927-3097 (cropped).jpg	50% 45%
+team-netherlands-1974	Finale wereldkampioenschap voetbal 1974 in Munchen, West Duitsland tegen Nederla, Bestanddeelnr 927-3094.jpg	50% 45%
+team-spain-2010	FIFA World Cup 2010 Spain with cup.jpg	50% 40%
+team-ajax-1972	Finale Europacup I Ajax Inter Milaan 2-0 vreugde Ajax spelers na doelpunt.jpg	50% 50%
+team-barcelona-2011	Liga 2010-2011 Rua del FC Barcelona.JPG	55% 60%
+team-barcelona-2015	2015 UEFA Super Cup 101.jpg	50% 50%	the treble side at the UEFA Super Cup, August 2015

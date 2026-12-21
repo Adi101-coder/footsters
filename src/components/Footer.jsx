@@ -10,9 +10,10 @@ export default function Footer() {
           <Link to="/">Play</Link>
           <Link to="/leaderboard">Leaderboard</Link>
           <Link to="/players">Players</Link>
-          <Link to="/about">About &amp; credits</Link>
+          <Link to="/about">About</Link>
+          <Link to="/credits">Photo credits</Link>
         </nav>
-        <small>A fan-made game, not affiliated with FIFA, any league, club or player. Photos from Wikimedia Commons under free licences.</small>
+        <small>A fan-made game, not affiliated with FIFA, any league, club or player. Photos from Wikimedia Commons under free licences, credited on the <Link to="/credits">credits page</Link>.</small>
       </div>
     </footer>
   );

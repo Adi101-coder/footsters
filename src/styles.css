@@ -99,6 +99,17 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 .about ul { padding-left: 20px; }
 .about li { margin: 8px 0; }
 .about b { color: var(--ink); }
+/* Photo credits page */
+.credits-page h2 small { font: 600 16px var(--body); color: var(--dim); }
+.cr-search { width: min(420px, 100%); margin: 8px 0 6px; padding: 10px 12px; font: 15px var(--body); border: 2px solid var(--ink); background: var(--white); }
+.cr-list { list-style: none; margin: 0; padding: 0; }
+.cr-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.cr-row:last-child { border-bottom: 0; }
+.cr-row .av { width: 44px; height: 44px; }
+.cr-who { min-width: 0; }
+.cr-who b { display: block; color: var(--ink); }
+.cr-who small { color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
+.cr-who a { color: var(--ink); }
 .credits { margin-top: 24px; background: var(--bg); border: 1px solid var(--line); padding: 14px 18px; }
 .credits summary { cursor: pointer; font-weight: 700; color: var(--ink); }
 .credits li { font-size: 14px; }
@@ -263,6 +274,7 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 .mosaic { position: relative; display: grid; width: 100%; height: 100%; gap: 3px; background: var(--ink); grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .mosaic img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 18%; display: block; }
 .mosaic.m1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.ph.wide { aspect-ratio: 4 / 3; }  /* team photos are landscape */
 .mosaic.m2 { grid-template-rows: 1fr; }
 .mosaic.m3 img:first-child { grid-row: span 2; }
 .mosaic .season { position: absolute; left: 0; bottom: 0; padding: 5px 10px 4px; background: var(--yellow); color: var(--ink); font: 900 clamp(16px, 1.6vw, 22px)/1 var(--head); font-stretch: 75%; letter-spacing: .02em; }

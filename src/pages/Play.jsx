@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useData, useTitle, photoURL, loadCredits } from '../lib/data.js';
+import { useData, useTitle, cardPhotos, loadCredits } from '../lib/data.js';
 import { modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, choose as nextFor, surname, shortName, fmtStat } from '../lib/engine.js';
 import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
@@ -13,8 +13,6 @@ import { countryFlag } from '../lib/flags.js';
 const KEYS = { players: 'footymash.v1', teams: 'footymash.teams.v1' };
 const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const save = (key, S) => { try { localStorage.setItem(key, JSON.stringify(S)); } catch { /* private mode */ } };
-// The photos a card needs: a player's own, or a team's stars.
-const photosOf = (ctx, id) => ctx.byId[id]?.stars?.slice(0, 4) || [id];
 
 // The game. teams: pick between peak teams (/teams) instead of players (/).
 export default function Play({ teams = false }) {
@@ -51,8 +49,8 @@ export default function Play({ teams = false }) {
   // Fetch the photos that can come up next, so they're ready before the click.
   useEffect(() => {
     if (!ctx || !S) return;
-    for (const id of upcoming(ctx, S).flatMap(u => photosOf(ctx, u))) {
-      if (!preloaded.current.has(id)) { const im = new Image(); im.src = photoURL(id); preloaded.current.set(id, im); }
+    for (const url of upcoming(ctx, S).flatMap(u => (ctx.byId[u] ? cardPhotos(ctx.byId[u]) : []))) {
+      if (!preloaded.current.has(url)) { const im = new Image(); im.src = url; preloaded.current.set(url, im); }
     }
   }, [ctx, S]);
 
@@ -141,7 +139,7 @@ export default function Play({ teams = false }) {
               return (
                 <button key={side} className={'pick' + (mine ? ' mine' : '')} onClick={() => choose(side)} aria-label={'Pick ' + p.name}>
                   {mine && <span className="badge">✓ Your pick{S.streak > 1 ? ` · ${S.streak} in a row` : ''}</span>}
-                  <div className="ph" key={id}><Photo player={p} /></div>
+                  <div className={p.photo ? 'ph wide' : 'ph'} key={id}><Photo player={p} /></div>
                   <span className="cap" key={'c' + id}>
                     <span className="nm">{p.name}</span>
                     <span className="meta"><span className="flag" aria-hidden="true">{countryFlag(p.country)}</span>{p.team ? p.tag : <>{p.country}<span className="sep">/</span>{p.pos}</>}</span>
@@ -217,7 +215,11 @@ function YourRun({ ctx, S }) {
 // The line under the title: a stat where the player you didn't pick had the edge, and what others picked.
 function Why({ ctx, S, crowd }) {
   const y = S.why;
-  if (!y) return <p className="why hint">Pick a player to start. After each pick you'll see a number where the other one had the edge.</p>;
+  if (!y) {
+    return ctx.P[0]?.team
+      ? <p className="why hint">Pick a team to start. After each pick you'll learn what the side you knocked out achieved.</p>
+      : <p className="why hint">Pick a player to start. After each pick you'll see a number where the other one had the edge.</p>;
+  }
   const w = ctx.byId[y.win].name, l = ctx.byId[y.lose].name;
   if (y.type === 'team') {
     return (
@@ -262,7 +264,7 @@ function Champion({ ctx, S, onAgain }) {
   useEffect(() => {
     let live = true, url = null;
     // A team's card uses several stars' photos, so credit all of their photographers.
-    const creditFor = cr => (p.stars
+    const creditFor = cr => (p.stars && !p.photo
       ? { author: [...new Set(p.stars.slice(0, 4).map(id => cr[id]?.author).filter(Boolean))].join('; '), license: 'various free licences' }
       : cr[p.id]);
     loadCredits().then(cr => makeCard({ player: p, beaten: names, modeLabel, credit: creditFor(cr) })).then(blob => {

@@ -3,6 +3,9 @@ import { makeCtx, TEAM_MODES } from './engine.js';
 
 export const IMGV = 1; // bump when photos change, so browsers fetch the new ones
 export const photoURL = id => `/img/${id}.jpg?v=${IMGV}`;
+export const teamPhotoURL = id => `/img/teams/${id}.jpg?v=${IMGV}`;
+// Every picture a card shows: a player's photo, a team's own photo, or its stars' photos.
+export const cardPhotos = p => (p.photo ? [teamPhotoURL(p.id)] : (p.stars ? p.stars.slice(0, 4) : [p.id]).map(photoURL));
 
 const json = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 let cache = null;
@@ -31,7 +34,9 @@ export function useData() {
 }
 
 let creditsCache = null;
-export const loadCredits = () => (creditsCache ||= json('/credits.json').catch(() => { creditsCache = null; return {}; }));
+// Photo credits for players and team photos, by id.
+export const loadCredits = () => (creditsCache ||= Promise.all([json('/credits.json'), json('/team-credits.json').catch(() => ({}))])
+  .then(([a, b]) => ({ ...a, ...b })).catch(() => { creditsCache = null; return {}; }));
 
 export function useTitle(title) {
   useEffect(() => { document.title = title; }, [title]);

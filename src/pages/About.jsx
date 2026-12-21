@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useData, useTitle, loadCredits } from '../lib/data.js';
+import { useData, useTitle } from '../lib/data.js';
 
 export default function About() {
   useTitle('About · Footsters');
   const { data } = useData();
-  const [credits, setCredits] = useState({});
-  useEffect(() => { loadCredits().then(setCredits); }, []);
   const players = data?.players || [], women = players.some(p => p.w);
   return (
     <main className="page about">
@@ -35,16 +32,7 @@ export default function About() {
       <p><Link className="btn go" to="/">Play now</Link></p>
       <h2>Small print</h2>
       <p>Career standings are a fan's judgement, not official rankings. Numbers come from each player's Wikipedia infobox and cover league games only, so they may lag behind the latest matches. Footsters is a fan-made project and isn't affiliated with FIFA, any league, club or player.</p>
-      <details className="credits">
-        <summary>Photo credits ({Object.keys(credits).length})</summary>
-        <p>Every photo comes from Wikimedia Commons under a free licence and has been cropped. Click a name to see the original.</p>
-        <ul>
-          {players.filter(p => credits[p.id]).sort((a, b) => a.name.localeCompare(b.name)).map(p => {
-            const c = credits[p.id];
-            return <li key={p.id}><a href={c.source} target="_blank" rel="noreferrer">{p.name}</a>: {c.author}, {c.license}</li>;
-          })}
-        </ul>
-      </details>
+      <p>Every photo is used under a free licence, with its photographer credited on the <Link to="/credits">photo credits</Link> page.</p>
       </div>
     </main>
   );
