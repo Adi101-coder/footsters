@@ -6,6 +6,7 @@ import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
 import { TopPlayers, LiveVotes, TopCountries } from '../components/BoardPanels.jsx';
 import { useBoard, visitorId } from '../lib/board.js';
+import { countryFlag } from '../lib/flags.js';
 
 const KEY = 'footymash.v1'; // bump when the order or the players change, so saved runs restart
 
@@ -96,36 +97,33 @@ export default function Play() {
     return () => removeEventListener('keydown', onKey);
   }, [choose, doSkip]);
 
-  if (error) return <main className="play-wrap"><p className="msg">Couldn't load the player list. Reload the page to try again.</p></main>;
-  if (!ctx || !S) return <main className="play-wrap"><p className="msg">Loading players…</p></main>;
+  if (error) return <main className="game"><Band /><p className="msg">Couldn't load the player list. Reload the page to try again.</p></main>;
+  if (!ctx || !S) return <main className="game"><Band /><p className="msg">Loading players…</p></main>;
 
   const rival = !S.done && S.riv && ctx.RIV[S.riv];
   const kind = S.done ? null : S.kind || grp(ctx, S.pair[0]);
   return (
-    <main className="play-wrap">
+    <main className="game">
+    <Band>
+      {boardOk && (
+        <p className="live-pill"><i className="dot" /><b>{board.online.toLocaleString('en')}</b> online<span className="sep">/</span><b>{board.today.toLocaleString('en')}</b> {board.today === 1 ? 'vote' : 'votes'} today</p>
+      )}
+      <div className="score">
+        <span className="score-k">{S.done ? 'Full time' : <>Stage {S.stage || 1}{S.stages ? <small>/{S.stages}</small> : ''}</>}</span>
+        <span className="score-v">{S.done ? 'Champion crowned' : GNAME[kind]}</span>
+      </div>
+      <label className="mode">Mode{' '}
+        <select value={S.mode} onChange={e => restart(e.target.value)}>
+          {MODES.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
+        </select>
+      </label>
+    </Band>
+    <div className="play-wrap">
     <aside className="side left">
       <TopPlayers board={board} ok={boardOk} ctx={ctx} />
       <LiveVotes board={board} ok={boardOk} ctx={ctx} n={6} />
     </aside>
     <div className="play">
-      <header className="play-head">
-        {boardOk && (
-          <p className="live-pill"><i className="dot" /><b>{board.online.toLocaleString('en')}</b> online<span className="sep">·</span><b>{board.today.toLocaleString('en')}</b> {board.today === 1 ? 'vote' : 'votes'} today</p>
-        )}
-        <p className="kicker">
-          {S.done ? 'Run complete' : <>Stage {S.stage || 1}{S.stages ? ` of ${S.stages}` : ''}<span className="sep">·</span>{GNAME[kind]}</>}
-        </p>
-        <h1>Who's the better footballer?</h1>
-        <div className="sub">
-          <p>Pick one. Your pick stays on, and the challengers get tougher.</p>
-          <label className="mode">Mode{' '}
-            <select value={S.mode} onChange={e => restart(e.target.value)}>
-              {MODES.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
-            </select>
-          </label>
-        </div>
-      </header>
-
       <Why ctx={ctx} S={S} crowd={crowd} />
       {rival && <p className="rival" aria-live="polite"><span className="k">btw you know what</span> — <b>{rival.title}.</b> {rival.note}</p>}
 
@@ -140,7 +138,7 @@ export default function Play() {
                   <div className="ph" key={id}><Photo player={p} /></div>
                   <span className="cap" key={'c' + id}>
                     <span className="nm">{p.name}</span>
-                    <span className="meta">{p.country} · {p.pos}</span>
+                    <span className="meta"><span className="flag" aria-hidden="true">{countryFlag(p.country)}</span>{p.country}<span className="sep">/</span>{p.pos}</span>
                     <span className="pickbtn">Pick {surname(p.name)}</span>
                   </span>
                   {flash?.side === side && <span className="glow" key={flash.n} />}
@@ -157,7 +155,22 @@ export default function Play() {
       <YourRun ctx={ctx} S={S} />
       <TopCountries board={board} ok={boardOk} />
     </aside>
+    </div>
     </main>
+  );
+}
+
+// The black title band across the top of the game, with geometric shapes in tournament colours.
+function Band({ children }) {
+  return (
+    <header className="band">
+      <div className="shapes" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+      <div className="band-in">
+        <h1>Who's the better <span>footballer?</span></h1>
+        <div className="band-side">{children}</div>
+      </div>
+      <div className="stripe" aria-hidden="true" />
+    </header>
   );
 }
 
