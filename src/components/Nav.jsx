@@ -4,7 +4,7 @@ import Ball from './Ball.jsx';
 export default function Nav() {
   return (
     <header className="nav">
-      <Link className="brand" to="/"><Ball /><span>Footy<em>Mash</em></span></Link>
+      <Link className="brand" to="/"><Ball /><span>Foot<em>sters</em></span></Link>
       <nav className="links" aria-label="Main">
         <NavLink to="/" end>Play</NavLink>
         <NavLink to="/teams">Teams</NavLink>

@@ -7,7 +7,7 @@ fails on some Macs. Photos already downloaded are kept. Usage: python3 scripts/f
 import html, json, os, re, subprocess, time, unicodedata, urllib.parse
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-UA = 'footymash-builder/1.0 (fan-made hobby site)'
+UA = 'footsters-builder/1.0 (fan-made hobby site)'
 IMG = os.path.join(root, 'public', 'img')
 os.makedirs(IMG, exist_ok=True)
 

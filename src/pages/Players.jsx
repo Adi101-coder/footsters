@@ -7,7 +7,7 @@ const POS = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
 
 // Gallery of every player: search, filter by country and position, sort. Filters live in the URL.
 export default function Players() {
-  useTitle('Players · FootyMash');
+  useTitle('Players · Footsters');
   const { data } = useData();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '', country = params.get('country') || '', pos = params.get('pos') || '', sort = params.get('sort') || 'name';

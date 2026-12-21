@@ -7,7 +7,7 @@ Run after scripts/fetch_photos.py. Usage: python3 scripts/fetch_stats.py"""
 import datetime, json, os, re, subprocess, time, urllib.parse
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-UA = 'footymash-builder/1.0 (fan-made hobby site)'
+UA = 'footsters-builder/1.0 (fan-made hobby site)'
 NOW = datetime.date.today().year
 
 

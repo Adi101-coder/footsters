@@ -1,4 +1,4 @@
-# FootyMash
+# Footsters
 
 Pick the better footballer, two at a time. The one you pick stays on, the other is out, and the challengers get tougher until one champion is left.
 
@@ -81,4 +81,4 @@ by themselves.
 
 The code is released under the MIT licence. The player photos in `public/img/` are **not** covered by it: each comes from Wikimedia Commons under its own free licence (CC BY, CC BY-SA, CC0 or public domain) and is credited on the About page, with details in `public/credits.json`.
 
-Career standings are a fan's judgement, not official rankings. FootyMash is a fan-made project and isn't affiliated with FIFA, any league, club or player.
+Career standings are a fan's judgement, not official rankings. Footsters is a fan-made project and isn't affiliated with FIFA, any league, club or player.

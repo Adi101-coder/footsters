@@ -1,4 +1,4 @@
-// The FootyMash mark: a football on a black tile with a tournament-colour stripe.
+// The Footsters mark: a football on a black tile with a tournament-colour stripe.
 const COLORS = ['#e4002b', '#ff6b00', '#ffcd00', '#00b050', '#00a3e0', '#6c2bd9'];
 export default function Ball({ size = 34 }) {
   return (

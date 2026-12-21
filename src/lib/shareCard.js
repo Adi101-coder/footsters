@@ -31,7 +31,7 @@ export async function makeCard({ player, beaten, modeLabel, credit }) {
   x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 4;
   x.beginPath(); x.arc(W / 2, H / 2, 300, 0, 7); x.stroke();
   x.textAlign = 'center';
-  x.font = '900 52px Archivo'; x.fillStyle = '#fff'; x.fillText('FOOTYMASH', W / 2, 96);
+  x.font = '900 52px Archivo'; x.fillStyle = '#fff'; x.fillText('FOOTSTERS', W / 2, 96);
   x.fillStyle = '#ffcd00'; x.font = '700 28px Inter';
   x.fillText('MY CHAMPION' + (modeLabel ? ' · ' + modeLabel.toUpperCase() : ''), W / 2, 150);
   const bx = 230, by = 185, bw = 620, bh = 730;

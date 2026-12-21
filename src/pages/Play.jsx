@@ -9,6 +9,7 @@ import { useBoard, visitorId } from '../lib/board.js';
 import { countryFlag } from '../lib/flags.js';
 
 // Saved runs, one per game. Bump a key when its order or line-up changes, so saved runs restart.
+// Keys keep the site's old name (FootyMash) so saved runs survive the rename to Footsters.
 const KEYS = { players: 'footymash.v1', teams: 'footymash.teams.v1' };
 const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const save = (key, S) => { try { localStorage.setItem(key, JSON.stringify(S)); } catch { /* private mode */ } };
@@ -18,7 +19,7 @@ const photosOf = (ctx, id) => ctx.byId[id]?.stars?.slice(0, 4) || [id];
 // The game. teams: pick between peak teams (/teams) instead of players (/).
 export default function Play({ teams = false }) {
   const KEY = teams ? KEYS.teams : KEYS.players;
-  useTitle(teams ? 'Peak teams · FootyMash' : "FootyMash: who's the better footballer?");
+  useTitle(teams ? 'Peak teams · Footsters' : "Footsters: who's the better footballer?");
   const { data, error } = useData();
   const ctx = teams ? data?.teamCtx : data?.ctx;
   const [S, setS] = useState(null);
@@ -267,21 +268,21 @@ function Champion({ ctx, S, onAgain }) {
     loadCredits().then(cr => makeCard({ player: p, beaten: names, modeLabel, credit: creditFor(cr) })).then(blob => {
       if (!live || !blob) return;
       url = URL.createObjectURL(blob);
-      setCard({ url, file: new File([blob], 'footymash-champion.png', { type: 'image/png' }) });
+      setCard({ url, file: new File([blob], 'footsters-champion.png', { type: 'image/png' }) });
     }).catch(() => {});
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.id, S.mode]);
 
   const shareURL = location.origin + (p.team ? '/teams' : '/') + (S.mode !== 'all' ? '?mode=' + S.mode : '');
-  const text = `My FootyMash champion${modeLabel ? ' (' + modeLabel + ')' : ''}: ${p.name}. Who's yours?`;
+  const text = `My Footsters champion${modeLabel ? ' (' + modeLabel + ')' : ''}: ${p.name}. Who's yours?`;
   const share = async () => {
     const withFile = card && { files: [card.file], text: text + ' ' + shareURL };
     try {
       if (withFile && navigator.canShare?.(withFile)) return await navigator.share(withFile);
       if (navigator.share) return await navigator.share({ text, url: shareURL });
     } catch { return; }
-    if (card) { const a = document.createElement('a'); a.href = card.url; a.download = 'footymash-champion.png'; a.click(); }
+    if (card) { const a = document.createElement('a'); a.href = card.url; a.download = 'footsters-champion.png'; a.click(); }
   };
 
   return (
@@ -295,7 +296,7 @@ function Champion({ ctx, S, onAgain }) {
         </p>
         <div className="acts">
           <button className="btn go" onClick={share}>Share my champion</button>
-          {card && <a className="btn" href={card.url} download="footymash-champion.png">Save image</a>}
+          {card && <a className="btn" href={card.url} download="footsters-champion.png">Save image</a>}
           <button className="btn" onClick={onAgain}>Start a new run</button>
         </div>
       </div>

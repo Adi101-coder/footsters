@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useData, useTitle, loadCredits } from '../lib/data.js';
 
 export default function About() {
-  useTitle('About · FootyMash');
+  useTitle('About · Footsters');
   const { data } = useData();
   const [credits, setCredits] = useState({});
   useEffect(() => { loadCredits().then(setCredits); }, []);
@@ -11,9 +11,9 @@ export default function About() {
   return (
     <main className="page about">
       <span className="eyebrow">About</span>
-      <h1>About FootyMash</h1>
+      <h1>About Footsters</h1>
       <div className="panel">
-      <p>FootyMash is a quick way to settle the oldest argument in football: who's better? Two players appear side by side and you click the one you rate higher. Your pick stays on, the other is out for the rest of the run, and the next challenger walks out.</p>
+      <p>Footsters is a quick way to settle the oldest argument in football: who's better? Two players appear side by side and you click the one you rate higher. Your pick stays on, the other is out for the rest of the run, and the next challenger walks out.</p>
       <h2 style={{ marginTop: 0 }}>How a run works</h2>
       <ul>
         <li><b>Like for like.</b> Goalkeepers face goalkeepers, defenders face defenders, midfielders face midfielders and forwards face forwards.{women && ' Women face women.'}</li>
@@ -34,7 +34,7 @@ export default function About() {
       <p>Every pick anyone makes counts as a vote for that player. The <Link to="/leaderboard">leaderboard</Link> adds them up, with a live feed of the latest picks and the countries voting most. Votes are anonymous: only your country is shown, worked out from your connection.</p>
       <p><Link className="btn go" to="/">Play now</Link></p>
       <h2>Small print</h2>
-      <p>Career standings are a fan's judgement, not official rankings. Numbers come from each player's Wikipedia infobox and cover league games only, so they may lag behind the latest matches. FootyMash is a fan-made project and isn't affiliated with FIFA, any league, club or player.</p>
+      <p>Career standings are a fan's judgement, not official rankings. Numbers come from each player's Wikipedia infobox and cover league games only, so they may lag behind the latest matches. Footsters is a fan-made project and isn't affiliated with FIFA, any league, club or player.</p>
       <details className="credits">
         <summary>Photo credits ({Object.keys(credits).length})</summary>
         <p>Every photo comes from Wikimedia Commons under a free licence and has been cropped. Click a name to see the original.</p>

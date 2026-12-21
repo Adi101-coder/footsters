@@ -17,7 +17,7 @@ const TABS = [
 
 // Everyone's picks added up: players ranked by how often they were picked, and picks per country.
 export default function Leaderboard() {
-  useTitle('Leaderboard · FootyMash');
+  useTitle('Leaderboard · Footsters');
   const { data } = useData();
   const { board, ok, loaded } = useBoard();
   const [tab, setTab] = useState('all');
