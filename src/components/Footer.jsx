@@ -1,0 +1,18 @@
+import { Link } from 'react-router-dom';
+import Ball from './Ball.jsx';
+
+export default function Footer() {
+  return (
+    <footer className="foot">
+      <div className="foot-in">
+        <Link className="brand" to="/"><Ball size={26} /><span>Footy<em>Mash</em></span></Link>
+        <nav aria-label="Footer">
+          <Link to="/play">Play</Link>
+          <Link to="/players">Players</Link>
+          <Link to="/about">About &amp; credits</Link>
+        </nav>
+        <small>A fan-made game, not affiliated with FIFA, any league, club or player. Photos from Wikimedia Commons under free licences.</small>
+      </div>
+    </footer>
+  );
+}

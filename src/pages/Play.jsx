@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useData, useTitle, photoURL, loadCredits } from '../lib/data.js';
+import { MODES, modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, surname, fmtStat } from '../lib/engine.js';
+import { makeCard } from '../lib/shareCard.js';
+import Photo from '../components/Photo.jsx';
+
+const KEY = 'footymash.v1'; // bump when the order or the players change, so saved runs restart
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = S => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+
+export default function Play() {
+  useTitle('Play FootyMash');
+  const { data, error } = useData();
+  const ctx = data?.ctx;
+  const [S, setS] = useState(null);
+  const [flash, setFlash] = useState(null);  // which card just won, for the pulse
+  const [crowd, setCrowd] = useState(null);  // what everyone else picked for the last pair
+  const [params, setParams] = useSearchParams();
+  const voteSeq = useRef(0);
+  const preloaded = useRef(new Map());
+
+  // Start: resume the saved run, unless the link asks for another mode.
+  useEffect(() => {
+    if (!ctx || S) return;
+    const saved = load(), want = params.get('mode');
+    if (want && modeOf(want).key === want && want !== saved?.mode) setS(newRun(ctx, want));
+    else if (valid(ctx, saved)) setS({ ...saved, mode: modeOf(saved.mode).key });
+    else setS(newRun(ctx, saved?.mode || 'all'));
+  }, [ctx, S, params]);
+
+  useEffect(() => { if (S) save(S); }, [S]);
+
+  // Keep the mode in the address bar, so a link starts the same kind of run.
+  useEffect(() => {
+    if (!S) return;
+    const cur = params.get('mode') || 'all';
+    if (cur !== S.mode) setParams(S.mode === 'all' ? {} : { mode: S.mode }, { replace: true });
+  }, [S, params, setParams]);
+
+  // Fetch the photos that can come up next, so they're ready before the click.
+  useEffect(() => {
+    if (!ctx || !S) return;
+    for (const id of upcoming(ctx, S)) {
+      if (!preloaded.current.has(id)) { const im = new Image(); im.src = photoURL(id); preloaded.current.set(id, im); }
+    }
+  }, [ctx, S]);
+
+  const vote = useCallback((win, lose) => {
+    const n = ++voteSeq.current;
+    setCrowd(null);
+    fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ w: win, l: lose }) })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d && n === voteSeq.current && typeof d.w === 'number') setCrowd({ win, lose, w: d.w, l: d.l }); })
+      .catch(() => {});
+  }, []);
+
+  const choose = useCallback(side => {
+    if (!S || S.done || !S.pair) return;
+    const next = structuredClone(S);
+    const { win, lose } = pick(ctx, next, side);
+    setS(next);
+    setFlash({ side, n: Date.now() });
+    vote(win, lose);
+  }, [S, ctx, vote]);
+
+  const doSkip = useCallback(() => {
+    if (!S || S.done) return;
+    const next = structuredClone(S);
+    skip(ctx, next);
+    voteSeq.current++; setCrowd(null); setFlash(null);
+    setS(next);
+  }, [S, ctx]);
+
+  const restart = useCallback(mode => {
+    voteSeq.current++; setCrowd(null); setFlash(null);
+    setS(newRun(ctx, mode));
+  }, [ctx]);
+
+  useEffect(() => {
+    const onKey = e => {
+      if (e.target.closest?.('select, input, textarea')) return;
+      if (e.key === 'ArrowLeft') choose(0);
+      else if (e.key === 'ArrowRight') choose(1);
+      else if (e.key.toLowerCase() === 's') doSkip();
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [choose, doSkip]);
+
+  if (error) return <main className="play"><p className="msg">Couldn't load the player list. Reload the page to try again.</p></main>;
+  if (!ctx || !S) return <main className="play"><p className="msg">Loading players…</p></main>;
+
+  const rival = !S.done && S.riv && ctx.RIV[S.riv];
+  return (
+    <main className="play">
+      <header className="play-head">
+        <h1>Who's the better footballer?</h1>
+        <div className="sub">
+          <p>Click your pick. They stay on until you choose someone else, and challengers come one position at a time.</p>
+          <label className="mode">Mode{' '}
+            <select value={S.mode} onChange={e => restart(e.target.value)}>
+              {MODES.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <Why ctx={ctx} S={S} crowd={crowd} />
+      {rival && <p className="rival" aria-live="polite"><span className="k">btw you know what</span> — <b>{rival.title}.</b> {rival.note}</p>}
+
+      {S.done ? <Champion ctx={ctx} S={S} onAgain={() => restart(S.mode)} /> : (
+        <>
+          <p className="stage">Now playing <b>{GNAME[S.kind || grp(ctx, S.pair[0])]}</b> <span className="keys">← → to pick · S to skip</span></p>
+          <div className="arena">
+            {[0, 1].map(side => {
+              const id = S.pair[side], p = ctx.byId[id], hot = S.champ === id && S.streak > 0;
+              return (
+                <button key={side} className="pick" onClick={() => choose(side)} aria-label={'Pick ' + p.name}>
+                  <div className="ph" key={id}>
+                    <Photo player={p} />
+                    {hot && <span className="tag">{S.streak} {S.streak === 1 ? 'win' : 'wins'} in a row</span>}
+                    <div className="info">
+                      <div className="nm">{p.name}</div>
+                      <div className="meta"><span className="chip c">{p.country}</span><span className="chip">{p.pos}</span></div>
+                    </div>
+                  </div>
+                  {flash?.side === side && <span className="glow" key={flash.n} />}
+                </button>
+              );
+            })}
+            <div className="vs" aria-hidden="true"><span>VS</span></div>
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+// The line under the title: a stat where the player you didn't pick had the edge, and what others picked.
+function Why({ ctx, S, crowd }) {
+  const y = S.why;
+  if (!y) return <p className="why hint">Pick a player to start. After each pick you'll see a number where the other one had the edge.</p>;
+  const w = ctx.byId[y.win].name, l = ctx.byId[y.lose].name;
+  const fmt = v => fmtStat(y.k, v);
+  const what = y.k === 'gpg' ? 'a better league scoring rate' : 'more ' + y.label;
+  const unit = y.k === 'gpg' ? ' goals a game' : '';
+  let text;
+  if (y.type === 'edge') text = <>You picked {w} over {l}, though {surname(l)} has {what}: <b>{fmt(y.l)}</b>{unit} to {fmt(y.w)}.</>;
+  else if (y.type === 'back') text = <>You picked {w} over {l}, and the numbers back you: {surname(w)} has {what}, <b>{fmt(y.w)}</b>{unit} to {fmt(y.l)}.</>;
+  else text = <>You picked {w} over {l}. Their careers are hard to compare on the numbers.</>;
+  const m = S.moved;
+  return (
+    <p className="why" aria-live="polite">
+      <span>{text}{m && <> <b>{ctx.byId[m.id].name}</b> has beaten all the {GNAME[m.from]}. Now they take on the {GNAME[m.to]}.</>}</span>
+      {crowd && crowd.win === y.win && crowd.lose === y.lose && <Crowd ctx={ctx} c={crowd} />}
+    </p>
+  );
+}
+
+function Crowd({ ctx, c }) {
+  const t = c.w + c.l, pct = Math.round((c.w / t) * 100), w = surname(ctx.byId[c.win].name), l = surname(ctx.byId[c.lose].name);
+  return (
+    <small className="crowd">
+      {t >= 5 && <span className="bar"><i style={{ width: pct + '%' }} /></span>}
+      <span>{t < 5 ? <>You're one of the first to judge {w} vs {l}.</> : pct >= 50 ? <><b>{pct}%</b> of people picked {w} over {l}.</> : <>Only <b>{pct}%</b> of people picked {w} over {l}. Bold call.</>}</span>
+    </small>
+  );
+}
+
+function Champion({ ctx, S, onAgain }) {
+  const p = ctx.byId[S.champ] || ctx.P[0];
+  const names = S.beaten.map(id => ctx.byId[id]?.name).filter(Boolean);
+  const modeLabel = S.mode !== 'all' ? modeOf(S.mode).label : '';
+  const [card, setCard] = useState(null);  // {url, file}
+
+  useEffect(() => {
+    let live = true, url = null;
+    loadCredits().then(cr => makeCard({ player: p, beaten: names, modeLabel, credit: cr[p.id] })).then(blob => {
+      if (!live || !blob) return;
+      url = URL.createObjectURL(blob);
+      setCard({ url, file: new File([blob], 'footymash-champion.png', { type: 'image/png' }) });
+    }).catch(() => {});
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.id, S.mode]);
+
+  const shareURL = location.origin + '/play' + (S.mode !== 'all' ? '?mode=' + S.mode : '');
+  const text = `My FootyMash champion${modeLabel ? ' (' + modeLabel + ')' : ''}: ${p.name}. Who's yours?`;
+  const share = async () => {
+    const withFile = card && { files: [card.file], text: text + ' ' + shareURL };
+    try {
+      if (withFile && navigator.canShare?.(withFile)) return await navigator.share(withFile);
+      if (navigator.share) return await navigator.share({ text, url: shareURL });
+    } catch { return; }
+    if (card) { const a = document.createElement('a'); a.href = card.url; a.download = 'footymash-champion.png'; a.click(); }
+  };
+
+  return (
+    <section className="crown panel">
+      <div className="card">{card ? <img src={card.url} alt={`Share card: ${p.name}, champion of this run`} /> : <Photo player={p} />}</div>
+      <div>
+        <p className="k">Champion of this run{modeLabel && ' · ' + modeLabel}</p>
+        <h2>{p.name}</h2>
+        <p className="beat">{p.country} · {p.pos}.{' '}
+          {names.length > 0 && <>Beat <b>{names.slice(-5).join(', ')}</b>{names.length > 5 && ` and ${names.length - 5} more`} on the way.</>}
+        </p>
+        <div className="acts">
+          <button className="btn go" onClick={share}>Share my champion</button>
+          {card && <a className="btn" href={card.url} download="footymash-champion.png">Save image</a>}
+          <button className="btn" onClick={onAgain}>Start a new run</button>
+        </div>
+      </div>
+    </section>
+  );
+}
