@@ -9,7 +9,8 @@ export default async function handler(req, res) {
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     const [status, body] = await recordVote(req.body, ip, req.headers['x-vercel-ip-country']);
     return res.status(status).json(body);
-  } catch {
+  } catch (e) {
+    console.error(e);  // shows in the Vercel function logs
     return res.status(502).json({ error: 'vote store unavailable' });
   }
 }

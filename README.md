@@ -20,9 +20,26 @@ Pick the better footballer, two at a time. The one you pick stays on, the other 
 
 Both share the vote API and the leaderboard (which has a Peak teams tab).
 
+## Votes: Supabase
+
+Votes live in Supabase Postgres. `supabase/migrations/` creates the tables and two functions,
+`record_vote` and `leaderboard`; the Vercel functions in `api/` call them with the server-only key.
+Visitors' browsers never reach the database (row-level security on, no policies, functions limited to
+`service_role`). IPs are stored only as a salted hash, for the rate limit of 90 picks a minute.
+
+Setup:
+1. Create a Supabase project (or add Supabase from Vercel → Storage, which fills in the env vars).
+2. Supabase → SQL Editor: paste and run `supabase/migrations/20261221000000_votes.sql`.
+3. Vercel → Settings → Environment Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and
+   `IP_SALT` (see `.env.example`), then redeploy.
+
+Without them, `npm run dev` and the tests use an in-memory stand-in (`api/_lib/memory.js`), and a
+deployed site refuses votes with an error in the function logs. `api/_lib/sql.test.js` runs the real
+migration in PGlite.
+
 ## Stack
 
-React 19 + React Router, built with Vite. The site is static, plus two Vercel serverless functions (`api/vote.js`, `api/leaderboard.js`) that keep votes in Upstash Redis.
+React 19 + React Router, built with Vite. The site is static, plus two Vercel serverless functions (`api/vote.js`, `api/leaderboard.js`) that keep votes in Supabase Postgres.
 
 | Path | What it is |
 | --- | --- |
@@ -34,7 +51,7 @@ React 19 + React Router, built with Vite. The site is static, plus two Vercel se
 | `src/lib/shareCard.js` | Draws the 1080×1350 champion card on a canvas |
 | `api/vote.js` | `POST /api/vote {w, l, u}`: records a pick (head-to-head, leaderboard, feed, country), returns the head-to-head counts |
 | `api/leaderboard.js` | `GET /api/leaderboard`: ranked players, countries, latest 20 picks, today's and total votes |
-| `api/_lib/` | Shared vote logic and the store: Upstash Redis on Vercel, in memory elsewhere |
+| `api/_lib/` | Vote logic (`votes.js`), the Supabase connection (`db.js`) and the in-memory stand-in for dev and tests (`memory.js`) |
 | `public/` | `players.json`, `stats.json`, `credits.json`, `rivalries.json` and `img/` |
 
 ## Run it
@@ -46,7 +63,7 @@ npm test         # engine and vote API tests
 npm run build    # static site in dist/
 ```
 
-In `npm run dev` the API runs inside the Vite server with an in-memory store, so the leaderboard works locally (and resets when the server restarts; local votes count as India, or set `DEV_COUNTRY`). On Vercel, connect an Upstash Redis store in the project's Storage tab; voters' countries come from Vercel's IP country header.
+In `npm run dev` the API runs inside the Vite server with an in-memory store, so the leaderboard works locally (and resets when the server restarts; local votes count as India, or set `DEV_COUNTRY`). On Vercel, votes go to Supabase (see Votes: Supabase above); voters' countries come from Vercel's IP country header.
 
 ## Data
 
