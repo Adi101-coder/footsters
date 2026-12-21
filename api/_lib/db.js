@@ -29,7 +29,9 @@ export const useRpc = fn => { rpc = fn; };
 export async function health() {
   const kind = !KEY ? 'none' : KEY.startsWith('sb_secret_') ? 'secret' : KEY.startsWith('sb_publishable_') ? 'publishable (wrong key: use the secret one)'
     : KEY.startsWith('eyJ') ? (() => { try { return 'jwt:' + JSON.parse(Buffer.from(KEY.split('.')[1], 'base64url')).role; } catch { return 'jwt:unreadable'; } })() : 'unrecognised';
-  const out = { backend, url: URL_ ? new URL(URL_).host : 'not set', key: kind };
+  // Names only (never values) of settings that look related, to spot a misnamed variable.
+  const seen = Object.keys(process.env).filter(k => /SUPA|IP_SALT|POSTGRES/i.test(k)).sort();
+  const out = { backend, env: process.env.VERCEL_ENV || 'local', url: URL_ ? new URL(URL_).host : 'not set', key: kind, settingsSeen: seen };
   if (backend !== 'supabase') return { ...out, ok: backend === 'memory', problem: backend === 'none' ? 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set for this deployment (set them, then redeploy)' : null };
   try {
     await supabaseRpc('leaderboard', { p_visitor: null });
