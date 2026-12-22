@@ -7,6 +7,7 @@ import { call } from './db.js';
 const read = f => JSON.parse(readFileSync(new URL('../../public/' + f, import.meta.url), 'utf8'));
 const IDS = new Set([...read('players.json'), ...read('teams.json')].map(p => p.id)); // players and peak teams
 const PER_MINUTE = 90; // picks one IP can record in a minute
+const CHAMPS_PER_MINUTE = 6; // finished runs one IP can record in a minute
 const VISITOR = /^[a-z0-9]{6,16}$/;
 
 // IPs are never stored: only a salted hash, enough to rate-limit. Set IP_SALT in production.
@@ -23,12 +24,23 @@ export async function recordVote(body, ip, country) {
   return [200, { w: Number(r.w) || 0, l: Number(r.l) || 0 }];
 }
 
+// A finished run: body {id: champion}. Returns [status, {c: titles so far}].
+export async function recordChampion(body, ip) {
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
+  const id = body && body.id;
+  if (typeof id !== 'string' || !IDS.has(id)) return [400, { error: 'unknown champion' }];
+  const r = await call('record_champion', { p_id: id, p_ip_hash: ipHash(ip), p_limit: CHAMPS_PER_MINUTE });
+  return [200, { c: Number(r.c) || 0 }];
+}
+
+// Players come ranked by rating (r, Elo from 1500), with wins, losses and titles (c).
 // u: the visitor's anonymous id, if their page is checking in. Players and teams no longer in the game
 // (e.g. archived) are left out.
 export async function leaderboard(u) {
   const r = await call('leaderboard', { p_visitor: typeof u === 'string' && VISITOR.test(u) ? u : null });
   return {
-    players: (r.players || []).filter(p => IDS.has(p.id)).map(p => ({ id: p.id, w: Number(p.w), l: Number(p.l) })),
+    players: (r.players || []).filter(p => IDS.has(p.id))
+      .map(p => ({ id: p.id, w: Number(p.w), l: Number(p.l), r: Math.round(Number(p.r ?? 1500) * 10) / 10, c: Number(p.c) || 0 })),
     countries: (r.countries || []).map(c => ({ code: c.code, n: Number(c.n) })),
     feed: (r.feed || []).filter(f => IDS.has(f.w) && IDS.has(f.l)).map(f => ({ ...f, t: Number(f.t) })),
     today: Number(r.today) || 0,

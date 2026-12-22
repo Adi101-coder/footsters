@@ -34,7 +34,9 @@ export async function health() {
   const out = { backend, env: process.env.VERCEL_ENV || 'local', url: URL_ ? new URL(URL_).host : 'not set', key: kind, settingsSeen: seen };
   if (backend !== 'supabase') return { ...out, ok: backend === 'memory', problem: backend === 'none' ? 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set for this deployment (set them, then redeploy)' : null };
   try {
-    await supabaseRpc('leaderboard', { p_visitor: null });
+    const b = await supabaseRpc('leaderboard', { p_visitor: null });
+    if ((b.players || []).length && b.players[0].r === undefined)
+      return { ...out, ok: false, problem: 'ratings are not set up: run supabase/migrations/20261222000000_ratings.sql in the Supabase SQL Editor' };
     return { ...out, ok: true, problem: null };
   } catch (e) {
     const m = String(e.message);

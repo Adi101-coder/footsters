@@ -27,8 +27,8 @@ export default function Leaderboard() {
   const ctx = { byId: data.byId }, items = Object.values(data.byId);
   const tabs = TABS.filter(([k, , t]) => k === 'all' || items.some(t)); // no Women tab while women are archived
   const test = (tabs.find(t => t[0] === tab) || tabs[0])[2];
-  const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id] && test(ctx.byId[r.id]));
-  const top = rows[0]?.w || 1;
+  // Ranked by rating (the API sends them in that order).
+  const rows = board.players.filter(r => r.w + r.l > 0 && ctx.byId[r.id] && test(ctx.byId[r.id]));
   return (
     <main className="page lb">
       <div className="page-head">
@@ -43,7 +43,7 @@ export default function Leaderboard() {
       <div className="figs panel">
         <div><b>{board.total.toLocaleString('en')}</b><span>votes so far</span></div>
         <div><b>{board.today.toLocaleString('en')}</b><span>votes today</span></div>
-        <div><b>{board.players.filter(r => r.w > 0).length}</b><span>players and teams with votes</span></div>
+        <div><b>{board.players.filter(r => r.w + r.l > 0).length}</b><span>players and teams with votes</span></div>
         <div><b>{board.countries.length}</b><span>countries voting</span></div>
       </div>
 
@@ -55,7 +55,7 @@ export default function Leaderboard() {
           <div className="panel table-wrap">
             {rows.length ? (
               <table className="lb-table">
-                <thead><tr><th>#</th><th>Player</th><th className="hide-s">Position</th><th>Votes</th><th className="hide-s">Win rate</th></tr></thead>
+                <thead><tr><th>#</th><th>Player</th><th className="hide-s">Position</th><th>Rating</th><th>Wins</th><th className="hide-s">Win rate</th><th className="hide-s" title="Runs won">Titles</th></tr></thead>
                 <tbody>
                   {rows.map((r, i) => {
                     const p = ctx.byId[r.id], rate = r.w + r.l ? Math.round((r.w / (r.w + r.l)) * 100) : 0;
@@ -64,8 +64,10 @@ export default function Leaderboard() {
                         <td className="rk">{i + 1}</td>
                         <td><span className="pl"><span className="av"><Photo player={p} lazy small /></span><span><b>{p.name}</b><small>{p.country}</small></span></span></td>
                         <td className="hide-s">{p.team ? (p.w ? "Women's team" : p.pos) : p.pos}</td>
-                        <td><span className="votes"><b>{r.w.toLocaleString('en')}</b><span className="bar"><i style={{ width: (r.w / top) * 100 + '%' }} /></span></span></td>
+                        <td className="rating">{Math.round(r.r).toLocaleString('en')}</td>
+                        <td><span className="votes"><b>{r.w.toLocaleString('en')}</b></span></td>
                         <td className="hide-s">{rate}%</td>
+                        <td className="hide-s">{r.c ? '🏆 ' + r.c : '–'}</td>
                       </tr>
                     );
                   })}
@@ -73,6 +75,7 @@ export default function Leaderboard() {
               </table>
             ) : <p className="bp-empty">{ok ? 'No votes here yet. Play a run to get the board going.' : 'Votes appear here once the site is online.'}</p>}
           </div>
+          <p className="lb-note">Ranked by rating: everyone starts at 1,500, and beating a highly rated player earns more than beating a low one. Titles are runs won.</p>
         </div>
         <aside>
           <section className="panel bp" id="countries">

@@ -78,6 +78,9 @@ export default function Play({ teams = false }) {
     const next = structuredClone(S);
     const { win, lose } = pick(ctx, next, side);
     vote(win, lose);
+    if (next.done && next.champ) {  // the run is over: one more title for its champion
+      fetch('/api/champion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: next.champ }) }).catch(() => {});
+    }
     if (!next.done && next.pair) {
       const g = gen.current;
       waiting.current = true;

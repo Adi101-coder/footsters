@@ -27,7 +27,7 @@ export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players' }) {
                 <span className="rk">{i + 1}</span>
                 <span className="av"><Photo player={p} small /></span>
                 <span className="who"><b>{p.name}</b><small>{p.team ? p.country : p.pos}</small></span>
-                <span className="num">{plural(r.w, 'vote')}</span>
+                <span className="num" title={plural(r.w, 'win')}>{Math.round(r.r).toLocaleString('en')} <small>pts</small></span>
               </li>
             );
           })}

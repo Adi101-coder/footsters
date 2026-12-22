@@ -29,7 +29,8 @@ Visitors' browsers never reach the database (row-level security on, no policies,
 
 Setup:
 1. Create a Supabase project (or add Supabase from Vercel → Storage, which fills in the env vars).
-2. Supabase → SQL Editor: paste and run `supabase/migrations/20261221000000_votes.sql`.
+2. Supabase → SQL Editor: paste and run each file in `supabase/migrations/`, oldest first
+   (`20261221000000_votes.sql`, then `20261222000000_ratings.sql` for ratings and champions).
 3. Vercel → Settings → Environment Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and
    `IP_SALT` (see `.env.example`), then redeploy.
 
