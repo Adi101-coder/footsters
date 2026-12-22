@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useData, useTitle, cardPhotos, loadCredits } from '../lib/data.js';
-import { modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, choose as nextFor, surname, shortName, fmtStat } from '../lib/engine.js';
+import { useData, useTitle, cardPhotos, loadCredits, preload, ready } from '../lib/data.js';
+import { modeOf, GNAME, grp, newRun, pick, skip, valid, upcoming, order, choose as nextFor, surname, shortName, fmtStat } from '../lib/engine.js';
 import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
 import { TopPlayers, LiveVotes, TopCountries } from '../components/BoardPanels.jsx';
 import { useBoard, visitorId } from '../lib/board.js';
 import { countryFlag } from '../lib/flags.js';
+
+const AHEAD = 10;     // players to fetch ahead of the current pair
+const WAIT_MS = 700;  // longest a pick waits for the next photos
 
 // Saved runs, one per game. Bump a key when its order or line-up changes, so saved runs restart.
 // Keys keep the site's old name (FootyMash) so saved runs survive the rename to Footsters.
@@ -26,7 +29,8 @@ export default function Play({ teams = false }) {
   const [params, setParams] = useSearchParams();
   const { board, ok: boardOk, refresh } = useBoard();
   const voteSeq = useRef(0);
-  const preloaded = useRef(new Map());
+  const waiting = useRef(false);  // a pick is waiting for the next photos
+  const gen = useRef(0);           // bumped by skip and restart, so a waiting pick doesn't undo them
 
   // Start: resume the saved run, unless the link asks for another mode.
   useEffect(() => {
@@ -46,12 +50,12 @@ export default function Play({ teams = false }) {
     if (cur !== S.mode) setParams(S.mode === 'all' ? {} : { mode: S.mode }, { replace: true });
   }, [S, params, setParams]);
 
-  // Fetch the photos that can come up next, so they're ready before the click.
+  // Fetch the photos that can come up next, so they're ready before the click: first whoever can face
+  // the two on screen, then the next players in the queue.
   useEffect(() => {
     if (!ctx || !S) return;
-    for (const url of upcoming(ctx, S).flatMap(u => (ctx.byId[u] ? cardPhotos(ctx.byId[u]) : []))) {
-      if (!preloaded.current.has(url)) { const im = new Image(); im.src = url; preloaded.current.set(url, im); }
-    }
+    const ids = [...new Set([...upcoming(ctx, S), ...order(ctx, S).slice(0, AHEAD)])];
+    for (const url of ids.flatMap(u => (ctx.byId[u] ? cardPhotos(ctx.byId[u]) : []))) preload(url);
   }, [ctx, S]);
 
   const vote = useCallback((win, lose) => {
@@ -67,24 +71,35 @@ export default function Play({ teams = false }) {
       .catch(() => {});
   }, [refresh]);
 
-  const choose = useCallback(side => {
-    if (!S || S.done || !S.pair) return;
+  // The vote goes off at once; the next pair shows when its photos are ready (or after WAIT_MS at most),
+  // so a card never appears as an empty grey box. Clicks while waiting are ignored.
+  const choose = useCallback(async side => {
+    if (!S || S.done || !S.pair || waiting.current) return;
     const next = structuredClone(S);
     const { win, lose } = pick(ctx, next, side);
+    vote(win, lose);
+    if (!next.done && next.pair) {
+      const g = gen.current;
+      waiting.current = true;
+      await ready(next.pair.flatMap(id => cardPhotos(ctx.byId[id])), WAIT_MS);
+      waiting.current = false;
+      if (g !== gen.current) return;
+    }
     setS(next);
     setFlash({ side, n: Date.now() });
-    vote(win, lose);
   }, [S, ctx, vote]);
 
   const doSkip = useCallback(() => {
-    if (!S || S.done) return;
+    if (!S || S.done || waiting.current) return;
     const next = structuredClone(S);
     skip(ctx, next);
+    gen.current++;
     voteSeq.current++; setCrowd(null); setFlash(null);
     setS(next);
   }, [S, ctx]);
 
   const restart = useCallback(mode => {
+    gen.current++; waiting.current = false;
     voteSeq.current++; setCrowd(null); setFlash(null);
     setS(newRun(ctx, mode));
   }, [ctx]);
@@ -199,13 +214,13 @@ function YourRun({ ctx, S }) {
       {next && (
         <div className="run-block">
           <p className="run-k">Up next for {shortName(ctx.byId[S.champ])}</p>
-          <div className="run-row"><span className="av"><Photo player={ctx.byId[next]} /></span><span className="who"><b>{ctx.byId[next].name}</b><small>{ctx.byId[next].team ? ctx.byId[next].tag : ctx.byId[next].country}</small></span></div>
+          <div className="run-row"><span className="av"><Photo player={ctx.byId[next]} small /></span><span className="who"><b>{ctx.byId[next].name}</b><small>{ctx.byId[next].team ? ctx.byId[next].tag : ctx.byId[next].country}</small></span></div>
         </div>
       )}
       <div className="run-block">
         <p className="run-k">Knocked out</p>
         {out.length ? out.map(id => (
-          <div className="run-row out" key={id}><span className="av"><Photo player={ctx.byId[id]} /></span><span className="who"><b>{ctx.byId[id].name}</b><small>{ctx.byId[id].team ? ctx.byId[id].country : ctx.byId[id].pos}</small></span></div>
+          <div className="run-row out" key={id}><span className="av"><Photo player={ctx.byId[id]} small /></span><span className="who"><b>{ctx.byId[id].name}</b><small>{ctx.byId[id].team ? ctx.byId[id].country : ctx.byId[id].pos}</small></span></div>
         )) : <p className="bp-empty tight">Nobody yet. Make your first pick.</p>}
       </div>
     </section>

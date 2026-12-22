@@ -62,7 +62,7 @@ export default function Leaderboard() {
                     return (
                       <tr key={r.id}>
                         <td className="rk">{i + 1}</td>
-                        <td><span className="pl"><span className="av"><Photo player={p} lazy /></span><span><b>{p.name}</b><small>{p.country}</small></span></span></td>
+                        <td><span className="pl"><span className="av"><Photo player={p} lazy small /></span><span><b>{p.name}</b><small>{p.country}</small></span></span></td>
                         <td className="hide-s">{p.team ? (p.w ? "Women's team" : p.pos) : p.pos}</td>
                         <td><span className="votes"><b>{r.w.toLocaleString('en')}</b><span className="bar"><i style={{ width: (r.w / top) * 100 + '%' }} /></span></span></td>
                         <td className="hide-s">{rate}%</td>

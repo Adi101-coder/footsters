@@ -15,7 +15,7 @@ function Row({ item, c }) {
   const url = licenceURL(c.license);
   return (
     <li className="cr-row">
-      <span className="av"><Photo player={item} lazy /></span>
+      <span className="av"><Photo player={item} lazy small /></span>
       <span className="cr-who">
         <b>{item.name}</b>
         <small>
