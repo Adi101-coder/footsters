@@ -55,7 +55,7 @@ export default function Leaderboard() {
           <div className="panel table-wrap">
             {rows.length ? (
               <table className="lb-table">
-                <thead><tr><th>#</th><th>Player</th><th className="hide-s">Position</th><th>Rating</th><th>Wins</th><th className="hide-s">Win rate</th><th className="hide-s" title="Runs won">Titles</th></tr></thead>
+                <thead><tr><th>#</th><th>{tab === 'teams' ? 'Team' : 'Player'}</th><th className="hide-s">{tab === 'teams' ? 'Type' : 'Position'}</th><th>Rating</th><th>Wins</th><th className="hide-s">Win rate</th><th className="hide-s" title="Runs won">Titles</th></tr></thead>
                 <tbody>
                   {rows.map((r, i) => {
                     const p = ctx.byId[r.id], rate = r.w + r.l ? Math.round((r.w / (r.w + r.l)) * 100) : 0;

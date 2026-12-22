@@ -204,13 +204,14 @@ function Band({ title, teams, children }) {
 
 // Our take on "upcoming and past": who's next for your pick, and who you've knocked out.
 function YourRun({ ctx, S }) {
+  const left = S.done ? 0 : S.queue.length;
   const next = S.done || !S.champ ? null : nextFor(ctx, S, S.champ);
   const out = (S.out || []).filter(id => ctx.byId[id]).slice(0, 4);
   return (
     <section className="bp panel">
       <h2 className="bp-h"><i className="dot blue" />Your run</h2>
       <div className="run-figs">
-        <div><b>{S.done ? 0 : S.queue.length}</b><span>players left</span></div>
+        <div><b>{left}</b><span>{ctx.P[0]?.team ? 'team' : 'player'}{left === 1 ? '' : 's'} left</span></div>
         <div><b>{S.outN || 0}</b><span>knocked out</span></div>
         <div><b>{S.done ? '🏆' : S.streak}</b><span>streak</span></div>
       </div>
