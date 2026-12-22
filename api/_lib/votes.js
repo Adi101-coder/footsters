@@ -6,7 +6,7 @@ import { call } from './db.js';
 
 const read = f => JSON.parse(readFileSync(new URL('../../public/' + f, import.meta.url), 'utf8'));
 const IDS = new Set([...read('players.json'), ...read('teams.json')].map(p => p.id)); // players and peak teams
-const PER_MINUTE = 90; // picks one IP can record in a minute
+const PER_MINUTE = 240; // picks one IP can record in a minute: above a fast human (90 cut off real runs), below a script
 const CHAMPS_PER_MINUTE = 6; // finished runs one IP can record in a minute
 const VISITOR = /^[a-z0-9]{6,16}$/;
 

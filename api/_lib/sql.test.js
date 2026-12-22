@@ -64,10 +64,10 @@ test('SQL: champions are counted, and floods of them are not', async () => {
 
 test('SQL: a flood from one IP stops being recorded after the limit', async () => {
   const before = (await leaderboard()).total;
-  for (let i = 0; i < 95; i++) await recordVote({ w: 'neymar', l: 'kaka' }, '9.9.9.9', 'BR');
+  for (let i = 0; i < 250; i++) await recordVote({ w: 'neymar', l: 'kaka' }, '9.9.9.9', 'BR');
   const b = await leaderboard();
-  assert.equal(b.total - before, 90);
-  assert.equal(b.players.find(p => p.id === 'neymar').w, 90);
+  assert.equal(b.total - before, 240);
+  assert.equal(b.players.find(p => p.id === 'neymar').w, 240);
 });
 
 test('SQL: no raw IPs are stored, and the public roles cannot touch anything', async () => {

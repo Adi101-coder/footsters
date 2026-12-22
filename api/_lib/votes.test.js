@@ -37,9 +37,9 @@ test('bad picks are refused and floods are not recorded', async () => {
   assert.equal((await recordVote({ w: 'nobody', l: 'pele' }, 'x', 'IN'))[0], 400);
   assert.equal((await recordVote({ w: 'pele', l: 'pele' }, 'x', 'IN'))[0], 400);
   assert.equal((await recordVote('not json', 'x', 'IN'))[0], 400);
-  for (let i = 0; i < 95; i++) await recordVote({ w: 'neymar', l: 'kaka' }, '9.9.9.9', 'BR');
+  for (let i = 0; i < 250; i++) await recordVote({ w: 'neymar', l: 'kaka' }, '9.9.9.9', 'BR');
   const b = await leaderboard();
-  assert.equal(b.players.find(p => p.id === 'neymar').w, 90);
+  assert.equal(b.players.find(p => p.id === 'neymar').w, 240);
 });
 
 test('online counts visitors whose page checked in during the last minute', async () => {
