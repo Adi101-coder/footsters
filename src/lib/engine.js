@@ -244,7 +244,7 @@ const SHORT = {
   'Ronaldo Nazário': 'Ronaldo', 'Cristiano Ronaldo': 'Ronaldo', 'Vinícius Júnior': 'Vinícius',
   'Carlos Alberto': 'Carlos Alberto', 'Roberto Carlos': 'Roberto Carlos', 'Júlio César': 'Júlio César',
   'Son Heung-min': 'Son', 'Park Ji-sung': 'Park', 'Kim Min-jae': 'Kim', 'Bala Devi': 'Bala Devi',
-  'Caroline Graham Hansen': 'Graham Hansen', 'Alfredo Di Stéfano': 'Di Stéfano',
+  'Caroline Graham Hansen': 'Graham Hansen', 'Alfredo Di Stéfano': 'Di Stéfano', 'Alisson Becker': 'Alisson',
 };
 const PARTICLE = /^(van|von|de|der|den|di|del|da|dos|ter|mac|le|la)$/i;
 export function surname(name) {

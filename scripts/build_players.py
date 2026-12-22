@@ -25,6 +25,7 @@ print(len(players), 'players')
 # Peak teams (data/teams.json, written by hand) -> public/teams.json. Each team's "stars" must be
 # players in the game: their photos make up the team's picture.
 ids = {p['id'] for p in players}
+name_of = {p['id']: p['name'] for p in players}
 teams = [t for t in json.load(open(os.path.join(root, 'data/teams.json'), encoding='utf-8')) if not (ARCHIVE_WOMEN and t.get('w'))]
 bad = [(t['id'], s) for t in teams for s in t['stars'] if s not in ids]
 if bad:
@@ -39,6 +40,7 @@ for t in teams:
     if t['id'] in tcred:
         t['photo'] = tcred[t['id']]['focus']
     t['name'] = f"{t['club']} {t['season']}"
+    t['starNames'] = [name_of[s] for s in t['stars']]  # shown on the team sheet
     t['team'] = 1
 json.dump(teams, open(os.path.join(root, 'public/teams.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(teams), 'teams')

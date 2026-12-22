@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { jpgOf, photoURL, teamPhotoURL } from '../lib/data.js';
+import { surname } from '../lib/engine.js';
+import { honour, teamColors } from '../lib/teamLook.js';
 
 const initials = name => name.split(' ').map(w => w[0]).join('').slice(0, 2);
 
@@ -52,6 +54,20 @@ function PhotoOf({ player, lazy, size }) {
       <div className="mosaic m1">
         <SafeImg src={teamPhotoURL(player.id, size)} alt={player.name} style={{ objectPosition: player.photo }} lazy={lazy} />
         <span className="season">{player.season}</span>
+      </div>
+    );
+  }
+  if (player.stars && size === 'w') {  // no photo of its own: a team sheet of its stars
+    const ids = player.stars.slice(0, 4), [bg, fg, line] = teamColors(player.club);
+    return (
+      <div className={'sheet m' + ids.length} style={{ '--c1': bg, '--c2': fg, '--c3': line }}>
+        <div className="sheet-band"><span className="sheet-won"><span className="cup">🏆 </span>{honour(player)}</span><span className="sheet-yr">{player.season}</span></div>
+        {ids.map((id, i) => (
+          <figure key={id} className="sheet-tile">
+            <SafeImg src={photoURL(id, size)} alt="" lazy={lazy} />
+            {player.starNames?.[i] && <figcaption>{surname(player.starNames[i])}</figcaption>}
+          </figure>
+        ))}
       </div>
     );
   }
