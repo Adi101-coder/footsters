@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- Draws public/og.png, the 1200x630 link-preview image. Run: node scripts/og/serve.mjs, then open the
+     address it prints; the page saves the image itself. Same palette and type as the site's title band. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#333}canvas{display:block}</style></head>
+<body><canvas id="c" width="1200" height="630"></canvas>
+<p id="s" style="color:#fff;font:16px sans-serif;padding:10px">drawing…</p>
+<script>
+(async () => {
+  await Promise.all(['900 100px Archivo', '800 30px Archivo', '600 30px Inter', '400 30px Inter'].map(f => document.fonts.load(f)));
+  await document.fonts.ready;
+  const W = 1200, H = 630, c = document.getElementById('c'), x = c.getContext('2d');
+  const C = { ink: '#0b0b0f', red: '#e4002b', orange: '#ff6b00', yellow: '#ffcd00', green: '#00b050', cyan: '#00a3e0', violet: '#6c2bd9' };
+  const STRIPE = [C.red, C.orange, C.yellow, C.green, C.cyan, C.violet];
+  x.fillStyle = C.ink; x.fillRect(0, 0, W, H);
+
+  // Shapes, as in the title band (right side, partly cut off by the edges)
+  x.globalAlpha = .92;
+  const circle = (cx, cy, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
+  circle(900, -40, 190, C.red);
+  x.strokeStyle = C.violet; x.lineWidth = 26; x.beginPath(); x.arc(700, 70, 52, 0, 7); x.stroke();
+  x.fillStyle = C.cyan; x.beginPath(); x.arc(W + 40, 260, 120, Math.PI / 2, Math.PI * 1.5); x.fill();
+  x.save(); x.translate(820, 640); x.rotate(Math.PI / 4); x.fillStyle = C.green; x.fillRect(-110, -110, 220, 220); x.restore();
+  x.fillStyle = C.yellow; x.beginPath(); x.moveTo(960, 630); x.lineTo(960, 470); x.arc(960, 630, 160, -Math.PI / 2, 0); x.closePath(); x.fill();
+  x.fillStyle = C.orange; x.beginPath(); x.arc(1110, 640, 110, Math.PI, 0); x.fill();
+  x.globalAlpha = 1;
+
+  // Six-colour stripes, top and bottom
+  STRIPE.forEach((col, i) => { x.fillStyle = col; x.fillRect(i * W / 6, 0, W / 6 + 1, 12); x.fillRect(i * W / 6, H - 12, W / 6 + 1, 12); });
+
+  x.textBaseline = 'alphabetic';
+  // Setting font resets fontStretch, so condense after each font change.
+  const head = size => { x.font = `900 ${size}px Archivo`; x.fontStretch = 'condensed'; };
+  // Logo
+  head(50);
+  x.fillStyle = '#fff'; x.fillText('FOOT', 80, 112);
+  const fw = x.measureText('FOOT').width;
+  x.fillStyle = C.yellow; x.fillText('STERS', 80 + fw, 112);
+
+  // Headline: white line, then a line painted with the stripe
+  head(128);
+  x.fillStyle = '#fff'; x.fillText("WHO'S THE BETTER", 76, 300);
+  const line2 = 'FOOTBALLER?', w2 = x.measureText(line2).width;
+  const g = x.createLinearGradient(76, 0, 76 + w2, 0);
+  STRIPE.forEach((col, i) => { g.addColorStop(i / 6, col); g.addColorStop((i + 1) / 6 - 0.0001, col); });
+  x.fillStyle = g; x.fillText(line2, 76, 410);
+
+  // Line under it, and the address
+  x.font = '400 30px Inter'; x.fillStyle = '#d6d6dc';
+  x.fillText('Pick one of two. Your pick stays on. One champion is left.', 80, 478);
+  x.font = '600 26px Inter'; x.fillStyle = '#fff';
+  x.fillText('footsters.vercel.app', 80, 560);
+
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const res = await fetch('/save', { method: 'POST', body: blob });
+  document.getElementById('s').textContent = res.ok ? 'saved public/og.png (' + blob.size + ' bytes)' : 'save failed';
+})();
+</script></body></html>
