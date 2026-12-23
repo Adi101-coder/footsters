@@ -64,7 +64,7 @@ export function LiveVotes({ board, ok, byId, n = 8 }) {
   const rows = board.feed.filter(f => byId[f.w] && byId[f.l]).slice(0, n);
   return (
     <Panel title="Live votes" live foot={(<>
-      {rows.length > 0 && <button type="button" className="bp-more" onClick={() => setAll(true)}>See latest 100</button>}
+      {rows.length > 0 && <button type="button" className="bp-more" onClick={() => setAll(true)}>See latest votes</button>}
       {all && <AllVotes byId={byId} row={row} onClose={() => setAll(false)} />}
       <p className="bp-me">{me ? <>Playing as <b>{me}</b></> : 'Playing anonymously'} <button type="button" onClick={askName}>{me ? 'Change' : 'Add your name'}</button></p>
     </>)}>

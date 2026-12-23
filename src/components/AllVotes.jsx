@@ -26,7 +26,7 @@ export default function AllVotes({ byId, row, onClose }) {
   return (
     <dialog ref={ref} className="ask all-votes" aria-labelledby="av-t" onClose={onClose} onClick={e => { if (e.target === ref.current) ref.current.close(); }}>
       <div className="av-in">
-        <h2 className="bp-h" id="av-t"><i className="dot" />{rows.length ? `Latest ${rows.length} votes` : 'Latest votes'}
+        <h2 className="bp-h" id="av-t"><i className="dot" />Latest votes
           <button type="button" className="av-x" aria-label="Close" onClick={() => ref.current.close()}>×</button>
         </h2>
         {rows.length ? <ul className="bp-feed" tabIndex={0} aria-label="Latest votes">{rows.map(row)}</ul>
