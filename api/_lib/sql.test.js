@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { useRpc } from './db.js';
-import { recordVote, recordChampion, leaderboard } from './votes.js';
+import { recordVote, recordChampion, leaderboard, recentVotes } from './votes.js';
 
 const db = new PGlite();
 // Supabase's roles, which the migration grants and revokes on.
@@ -99,4 +99,13 @@ test('SQL: countries past the 50 listed are still counted', async () => {
   const b = await leaderboard();
   assert.equal(b.countries.length, 50);
   assert.ok(b.countryCount >= 60 && b.countryCount <= before + 60);
+});
+
+test('SQL: the latest 100 picks, newest first', async () => {
+  for (let i = 0; i < 110; i++) await recordVote({ w: 'pele', l: 'kaka', n: 'V' + i }, '30.0.0.1', 'IN');
+  const v = await recentVotes();
+  assert.equal(v.length, 100);
+  assert.equal(v[0].name, 'V109');
+  assert.equal(v[99].name, 'V10');
+  assert.deepEqual(v.slice(0, 20), (await leaderboard()).feed);
 });

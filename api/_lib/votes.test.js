@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { useRpc } from './db.js';
 import { memoryRpc } from './memory.js';
-import { recordVote, recordChampion, leaderboard } from './votes.js';
+import { recordVote, recordChampion, leaderboard, recentVotes } from './votes.js';
 
 test('picks build the leaderboard, feed and country counts', async () => {
   assert.deepEqual(await recordVote({ w: 'lionel-messi', l: 'cristiano-ronaldo', u: 'abc123' }, '1.1.1.1', 'IN'), [200, { w: 1, l: 0 }]);
@@ -82,4 +82,18 @@ test('countries past the 50 listed are still counted', async () => {
   const b = await leaderboard();
   assert.equal(b.countries.length, 50);
   assert.ok(b.countryCount >= 60 && b.countryCount <= before + 60);
+});
+
+test('the latest 100 picks, newest first', async () => {
+  for (let i = 0; i < 110; i++) await recordVote({ w: 'pele', l: 'kaka', n: 'V' + i }, '30.0.0.1', 'IN');
+  const v = await recentVotes();
+  assert.equal(v.length, 100);
+  assert.equal(v[0].name, 'V109');
+  assert.equal(v[99].name, 'V10');
+  assert.deepEqual(v.slice(0, 20), (await leaderboard()).feed);
+});
+
+test('before the recent_votes migration, the full list falls back to the short feed', async () => {
+  useRpc(async (name, args) => { if (name === 'recent_votes') throw new Error('supabase recent_votes: 404 {"code":"PGRST202"}'); return memoryRpc(name, args); });
+  try { assert.equal((await recentVotes()).length, 20); } finally { useRpc(memoryRpc); }
 });

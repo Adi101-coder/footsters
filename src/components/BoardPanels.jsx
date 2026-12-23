@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import AllVotes from './AllVotes.jsx';
 import Photo from './Photo.jsx';
 import { ago, countryName, flag, plural, visitorId } from '../lib/board.js';
 import { askName, useMyName } from '../lib/me.js';
@@ -48,23 +50,27 @@ const voter = f => (f.u && f.u === visitorId ? (f.name ? `${f.name} (you)` : 'Yo
 // byId: players and teams together, so the feed can name both.
 export function LiveVotes({ board, ok, byId, n = 8 }) {
   const me = useMyName();
+  const [all, setAll] = useState(false);
+  const row = f => (
+    <li key={f.t + f.w + f.l + f.u}>
+      <span className="fl" aria-hidden="true">{flag(f.c)}</span>
+      <span>
+        <b>{voter(f)}</b> from {countryName(f.c)} picked{' '}
+        <b className="hl">{shortName(byId[f.w])}</b> over {shortName(byId[f.l])}
+        <small>{ago(f.t)}</small>
+      </span>
+    </li>
+  );
   const rows = board.feed.filter(f => byId[f.w] && byId[f.l]).slice(0, n);
   return (
-    <Panel title="Live votes" live foot={(
+    <Panel title="Live votes" live foot={(<>
+      {rows.length > 0 && <button type="button" className="bp-more" onClick={() => setAll(true)}>See latest 100</button>}
+      {all && <AllVotes byId={byId} row={row} onClose={() => setAll(false)} />}
       <p className="bp-me">{me ? <>Playing as <b>{me}</b></> : 'Playing anonymously'} <button type="button" onClick={askName}>{me ? 'Change' : 'Add your name'}</button></p>
-    )}>
+    </>)}>
       {rows.length ? (
         <ul className="bp-feed">
-          {rows.map(f => (
-            <li key={f.t + f.w + f.l + f.u}>
-              <span className="fl" aria-hidden="true">{flag(f.c)}</span>
-              <span>
-                <b>{voter(f)}</b> from {countryName(f.c)} picked{' '}
-                <b className="hl">{shortName(byId[f.w])}</b> over {shortName(byId[f.l])}
-                <small>{ago(f.t)}</small>
-              </span>
-            </li>
-          ))}
+          {rows.map(row)}
         </ul>
       ) : <Empty ok={ok}>No votes yet.</Empty>}
     </Panel>

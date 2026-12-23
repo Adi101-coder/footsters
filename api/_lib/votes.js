@@ -46,6 +46,17 @@ export async function recordChampion(body, ip) {
 // Players come ranked by rating (r, Elo from 1500), with wins, losses and titles (c).
 // u: the visitor's anonymous id, if their page is checking in. Players and teams no longer in the game
 // (e.g. archived) are left out.
+const feed = rows => (rows || []).filter(f => IDS.has(f.w) && IDS.has(f.l)).map(f => ({ ...f, t: Number(f.t) }));
+
+// The latest 100 picks; only the 20 the leaderboard sends until the recent_votes migration has been run.
+export async function recentVotes() {
+  try { return feed(await call('recent_votes', { p_limit: 100 })); }
+  catch (e) {
+    if (!/PGRST202/.test(e.message)) throw e;
+    return feed((await call('leaderboard', { p_visitor: null })).feed);
+  }
+}
+
 export async function leaderboard(u) {
   const r = await call('leaderboard', { p_visitor: typeof u === 'string' && VISITOR.test(u) ? u : null });
   return {
@@ -53,7 +64,7 @@ export async function leaderboard(u) {
       .map(p => ({ id: p.id, w: Number(p.w), l: Number(p.l), r: Math.round(Number(p.r ?? 1500) * 10) / 10, c: Number(p.c) || 0 })),
     countries: (r.countries || []).map(c => ({ code: c.code, n: Number(c.n) })),
     countryCount: Number(r.countryCount ?? (r.countries || []).length), // all of them; the list is the top 50 (no count before its migration)
-    feed: (r.feed || []).filter(f => IDS.has(f.w) && IDS.has(f.l)).map(f => ({ ...f, t: Number(f.t) })),
+    feed: feed(r.feed),
     today: Number(r.today) || 0,
     total: Number(r.total) || 0,
     online: Number(r.online) || 0,

@@ -434,3 +434,13 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 
 .foot a.foot-coffee { color: var(--yellow); }
 .foot a.foot-coffee:hover { color: #fff; }
+
+/* Live votes: the latest 100 in a pop-up */
+button.bp-more { width: calc(100% - 28px); margin-top: 14px; border: 0; cursor: pointer; }
+dialog.all-votes { width: min(520px, calc(100vw - 24px)); max-width: none; padding: 0; overflow: hidden; }
+.av-in { display: flex; flex-direction: column; max-height: min(760px, 86vh); }
+.av-in .bp-feed { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }
+.av-in .bp-feed li { animation: none; }
+.av-x { margin: -8px -8px -8px auto; width: 40px; height: 40px; border: 0; background: none; color: #fff; font: 400 28px/1 var(--body); cursor: pointer; }
+.av-x:hover { color: var(--yellow); }
+.av-in .bp-h { margin: 0; font-size: 20px; }
