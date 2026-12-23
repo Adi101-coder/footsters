@@ -52,6 +52,7 @@ export async function leaderboard(u) {
     players: (r.players || []).filter(p => IDS.has(p.id))
       .map(p => ({ id: p.id, w: Number(p.w), l: Number(p.l), r: Math.round(Number(p.r ?? 1500) * 10) / 10, c: Number(p.c) || 0 })),
     countries: (r.countries || []).map(c => ({ code: c.code, n: Number(c.n) })),
+    countryCount: Number(r.countryCount ?? (r.countries || []).length), // all of them; the list is the top 50 (no count before its migration)
     feed: (r.feed || []).filter(f => IDS.has(f.w) && IDS.has(f.l)).map(f => ({ ...f, t: Number(f.t) })),
     today: Number(r.today) || 0,
     total: Number(r.total) || 0,

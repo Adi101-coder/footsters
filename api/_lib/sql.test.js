@@ -91,3 +91,12 @@ test('SQL: names show in the feed; rude or missing ones are left out', async () 
   assert.equal(await named(undefined), '');
   assert.equal(await named({ a: 1 }), '');
 });
+
+test('SQL: countries past the 50 listed are still counted', async () => {
+  const before = (await leaderboard()).countryCount;
+  const codes = Array.from({ length: 60 }, (_, i) => 'JKL'[Math.floor(i / 26)] + String.fromCharCode(65 + (i % 26)));
+  for (const [i, c] of codes.entries()) await recordVote({ w: 'pele', l: 'kaka' }, '20.0.0.' + i, c);
+  const b = await leaderboard();
+  assert.equal(b.countries.length, 50);
+  assert.ok(b.countryCount >= 60 && b.countryCount <= before + 60);
+});

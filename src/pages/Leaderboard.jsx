@@ -58,7 +58,7 @@ export default function Leaderboard() {
         <div><b>{board.total.toLocaleString('en')}</b><span>votes so far</span></div>
         <div><b>{board.today.toLocaleString('en')}</b><span>votes today</span></div>
         <div><b>{board.players.filter(r => r.w + r.l > 0).length}</b><span>players and teams with votes</span></div>
-        <div><b>{board.countries.length}</b><span>countries voting</span></div>
+        <div><b>{board.countryCount ?? board.countries.length}</b><span>countries voting</span></div>
       </div>
 
       <div className="lb-grid">

@@ -40,6 +40,7 @@ function leaderboard({ p_visitor } = {}) {
   return {
     players: [...tallies].map(([id, x]) => ({ id, ...x })).sort((x, y) => y.r - x.r || y.w - x.w || (x.id < y.id ? -1 : 1)),
     countries: [...countries].map(([code, n]) => ({ code, n })).sort((x, y) => y.n - x.n || (x.code < y.code ? -1 : 1)).slice(0, 50),
+    countryCount: countries.size,
     feed: votes.slice(-20).reverse().map(({ w, l, c, t, u, name }) => ({ w, l, c, t, u, name })),
     today: daily.get(utcDay(now)) || 0,
     total: [...daily.values()].reduce((s, n) => s + n, 0),
