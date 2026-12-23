@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://footsters.vercel.app/sitemap.xml
+Sitemap: https://www.footsters.space/sitemap.xml

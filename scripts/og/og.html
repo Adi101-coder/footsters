@@ -50,7 +50,7 @@
   x.font = '400 30px Inter'; x.fillStyle = '#d6d6dc';
   x.fillText('Pick one of two. Your pick stays on. One champion is left.', 80, 478);
   x.font = '600 26px Inter'; x.fillStyle = '#fff';
-  x.fillText('footsters.vercel.app', 80, 560);
+  x.fillText('footsters.space', 80, 560);
 
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   const res = await fetch('/save', { method: 'POST', body: blob });
