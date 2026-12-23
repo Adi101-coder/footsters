@@ -10,6 +10,7 @@ import { myName } from '../lib/me.js';
 import { countryFlag } from '../lib/flags.js';
 
 const AHEAD = 10;     // players to fetch ahead of the current pair
+const MIN_ONLINE = 5; // fewer people online than this isn't shown: "1 online" makes the site look empty
 const WAIT_MS = 700;  // longest a pick waits for the next photos
 
 // Saved runs, one per game. Bump a key when its order or line-up changes, so saved runs restart.
@@ -129,7 +130,7 @@ export default function Play({ teams = false }) {
     <main className="game">
     <Band title={title} teams={teams}>
       {boardOk && (
-        <p className="live-pill"><i className="dot" /><b>{board.online.toLocaleString('en')}</b> online<span className="sep">/</span><b>{board.today.toLocaleString('en')}</b> {board.today === 1 ? 'vote' : 'votes'} today</p>
+        <p className="live-pill"><i className="dot" />{board.online >= MIN_ONLINE && <><b>{board.online.toLocaleString('en')}</b> online<span className="sep">/</span></>}<b>{board.total.toLocaleString('en')}</b> {board.total === 1 ? 'vote' : 'votes'} so far</p>
       )}
       <div className="score">
         <span className="score-k">{S.done ? 'Full time' : <>Stage {Math.min(S.stage || 1, S.stages || Infinity)}{S.stages ? <small>/{S.stages}</small> : ''}</>}</span>
