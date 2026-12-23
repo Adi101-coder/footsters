@@ -362,6 +362,22 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 }
 .nobr { white-space: nowrap; }
 
+/* Leaderboard: what to rank by */
+.lb .tabs button { padding: 8px 11px; }
+.sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.sorts span { color: var(--dim); font-size: 14px; margin-right: 2px; }
+.sorts button { font: 600 14px var(--body, inherit); color: var(--ink); background: var(--white); border: 1px solid var(--line); padding: 7px 12px; cursor: pointer; }
+.sorts button:hover { border-color: var(--ink); }
+.sorts button.on { background: var(--yellow); border-color: var(--ink); }
+@media (max-width: 640px) {
+  .sorts { gap: 5px; }
+  .sorts button { padding: 9px 8px; font-size: 13px; white-space: nowrap; }
+  .sorts span { font-size: 13px; margin-right: 0; white-space: nowrap; }
+}
+@media (min-width: 641px) and (max-width: 1240px) { .lb-table th, .lb-table td { padding-left: 11px; padding-right: 11px; } }
+@media (max-width: 374px) { .sorts span { width: 100%; } }
+.lb-table th.by { color: var(--yellow); }
+.lb-table td.by { font-weight: 700; }
 /* Leaderboard: rating column and the note on how ranking works */
 .lb-table .rating { font: 900 18px var(--head); font-stretch: 75%; }
 .lb-note { margin: 10px 2px 0; color: var(--dim); font-size: 13px; }

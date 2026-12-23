@@ -144,7 +144,7 @@ export default function Play({ teams = false }) {
     </Band>
     <div className="play-wrap">
     <aside className="side left">
-      <TopPlayers board={board} ok={boardOk} ctx={ctx} title={teams ? 'Top teams' : 'Top players'} />
+      <TopPlayers board={board} ok={boardOk} ctx={ctx} title={teams ? 'Top teams' : 'Top players'} sort={teams ? 'rating' : 'titles'} />
       <LiveVotes board={board} ok={boardOk} byId={data.byId} n={6} />
     </aside>
     <div className="play">

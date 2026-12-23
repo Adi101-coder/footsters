@@ -3,6 +3,7 @@ import Photo from './Photo.jsx';
 import { ago, countryName, flag, plural, visitorId } from '../lib/board.js';
 import { askName, useMyName } from '../lib/me.js';
 import { shortName } from '../lib/engine.js';
+import { rankBy } from '../lib/rank.js';
 
 function Panel({ title, live, children, foot }) {
   return (
@@ -15,8 +16,9 @@ function Panel({ title, live, children, foot }) {
 }
 const Empty = ({ ok, children }) => <p className="bp-empty">{ok ? children : 'Votes appear here once the site is online.'}</p>;
 
-export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players' }) {
-  const rows = board.players.filter(r => r.w > 0 && ctx.byId[r.id]).slice(0, n);
+// Players are ranked by titles (runs won) and teams by rating, like the leaderboard's opening views.
+export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players', sort = 'titles' }) {
+  const rows = rankBy(board.players.filter(r => r.w > 0 && ctx.byId[r.id]), sort).slice(0, n);
   return (
     <Panel title={title} foot={<Link className="bp-more" to="/leaderboard">View full leaderboard</Link>}>
       {rows.length ? (
@@ -28,7 +30,9 @@ export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players' }) {
                 <span className="rk">{i + 1}</span>
                 <span className="av"><Photo player={p} small /></span>
                 <span className="who"><b>{p.name}</b><small>{p.team ? p.country : p.pos}</small></span>
-                <span className="num" title={plural(r.w, 'win')}>{Math.round(r.r).toLocaleString('en')} <small>pts</small></span>
+                {sort === 'titles'
+                  ? <span className="num" title={plural(r.c || 0, 'title')}>🏆 {(r.c || 0).toLocaleString('en')}</span>
+                  : <span className="num" title={plural(r.w, 'win')}>{Math.round(r.r).toLocaleString('en')} <small>pts</small></span>}
               </li>
             );
           })}
