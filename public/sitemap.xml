@@ -6,4 +6,5 @@
   <url><loc>https://www.footsters.space/players</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.footsters.space/about</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://www.footsters.space/credits</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.footsters.space/coffee</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

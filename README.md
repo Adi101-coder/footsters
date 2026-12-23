@@ -48,6 +48,7 @@ React 19 + React Router, built with Vite. The site is static, plus two Vercel se
 | `src/lib/engine.js` | The whole game as plain functions: building a run, choosing challengers, picks, stat notes. Tested in `engine.test.js` |
 | `src/pages/Play.jsx` | The game page (click a card, or ← → keys; S skips a pair). The run is saved in localStorage |
 | `src/pages/Leaderboard.jsx` | Full community ranking, countries and live feed |
+| `src/pages/Coffee.jsx`, `src/lib/coffee.js` | Tips page; set `COFFEE_URL` to the Buy Me a Coffee page to open it |
 | `src/pages/Players.jsx`, `About.jsx` | Searchable player gallery, about page with photo credits |
 | `src/components/BoardPanels.jsx`, `src/lib/board.js` | Top players / live votes / top countries panels, polled every 10 s |
 | `src/lib/shareCard.js` | Draws the 1080×1350 champion card on a canvas |
