@@ -48,7 +48,7 @@ function leaderboard({ p_visitor } = {}) {
     feed: recent_votes({ p_limit: 20 }),
     today: daily.get(utcDay(now)) || 0,
     total: [...daily.values()].reduce((s, n) => s + n, 0),
-    online: [...presence.values()].filter(t => t > now - 60000).length,
+    online: [...presence.values()].filter(t => t > now - 5 * 60000).length,
   };
 }
 

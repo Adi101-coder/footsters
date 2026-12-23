@@ -109,3 +109,8 @@ test('SQL: the latest 100 picks, newest first', async () => {
   assert.equal(v[99].name, 'V10');
   assert.deepEqual(v.slice(0, 20), (await leaderboard()).feed);
 });
+
+test('SQL: online counts visitors seen in the last 5 minutes', async () => {
+  await db.exec(`delete from presence; insert into presence values ('recent1', now() - interval '4 minutes'), ('gone123', now() - interval '6 minutes')`);
+  assert.equal((await leaderboard('visitor1')).online, 2);
+});

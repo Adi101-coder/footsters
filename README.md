@@ -32,7 +32,8 @@ Setup:
 2. Supabase → SQL Editor: paste and run each file in `supabase/migrations/`, oldest first
    (`20261221000000_votes.sql`, then `20261222000000_ratings.sql` for ratings and champions,
    then `20261223000000_names.sql` for voter names, then `20261224000000_country_count.sql`
-   for the number of countries voting, then `20261225000000_recent_votes.sql` for the latest 100 votes).
+   for the number of countries voting, then `20261225000000_recent_votes.sql` for the latest 100 votes,
+   then `20261226000000_online_5min.sql` to count visitors of the last 5 minutes as online).
 3. Vercel → Settings → Environment Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and
    `IP_SALT` (see `.env.example`), then redeploy.
 
