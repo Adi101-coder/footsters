@@ -1,5 +1,6 @@
 {
-  "redirects": [{ "source": "/((?!api/).*)", "has": [{ "type": "host", "value": "footsters.vercel.app" }], "destination": "https://www.footsters.space/$1", "permanent": true }],
+  "redirects": [{ "source": "/coffee", "destination": "https://buymeacoffee.com/adit_katiyar", "permanent": false },
+    { "source": "/((?!api/).*)", "has": [{ "type": "host", "value": "footsters.vercel.app" }], "destination": "https://www.footsters.space/$1", "permanent": true }],
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }] },

@@ -12,7 +12,7 @@ export default function Footer() {
           <Link to="/players">Players</Link>
           <Link to="/about">About</Link>
           <Link to="/credits">Photo credits</Link>
-          <Link className="foot-coffee" to="/coffee">Buy me a coffee</Link>
+          <a className="foot-coffee" href="https://buymeacoffee.com/adit_katiyar" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
         </nav>
         <small>A fan-made game, not affiliated with FIFA, any league, club or player. Photos from Wikimedia Commons under free licences, credited on the <Link to="/credits">credits page</Link>.</small>
       </div>
