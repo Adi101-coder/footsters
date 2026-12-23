@@ -6,6 +6,7 @@ import { makeCard } from '../lib/shareCard.js';
 import Photo from '../components/Photo.jsx';
 import { TopPlayers, LiveVotes, TopCountries } from '../components/BoardPanels.jsx';
 import { useBoard, visitorId } from '../lib/board.js';
+import { myName } from '../lib/me.js';
 import { countryFlag } from '../lib/flags.js';
 
 const AHEAD = 10;     // players to fetch ahead of the current pair
@@ -61,7 +62,7 @@ export default function Play({ teams = false }) {
   const vote = useCallback((win, lose) => {
     const n = ++voteSeq.current;
     setCrowd(null);
-    fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ w: win, l: lose, u: visitorId }) })
+    fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ w: win, l: lose, u: visitorId, n: myName() }) })
       .then(r => (r.ok ? r.json() : null))
       .then(d => {
         if (!d) return;
@@ -109,7 +110,7 @@ export default function Play({ teams = false }) {
 
   useEffect(() => {
     const onKey = e => {
-      if (e.target.closest?.('select, input, textarea')) return;
+      if (e.target.closest?.('select, input, textarea') || document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowLeft') choose(0);
       else if (e.key === 'ArrowRight') choose(1);
       else if (e.key.toLowerCase() === 's') doSkip();
@@ -131,7 +132,7 @@ export default function Play({ teams = false }) {
         <p className="live-pill"><i className="dot" /><b>{board.online.toLocaleString('en')}</b> online<span className="sep">/</span><b>{board.today.toLocaleString('en')}</b> {board.today === 1 ? 'vote' : 'votes'} today</p>
       )}
       <div className="score">
-        <span className="score-k">{S.done ? 'Full time' : <>Stage {S.stage || 1}{S.stages ? <small>/{S.stages}</small> : ''}</>}</span>
+        <span className="score-k">{S.done ? 'Full time' : <>Stage {Math.min(S.stage || 1, S.stages || Infinity)}{S.stages ? <small>/{S.stages}</small> : ''}</>}</span>
         <span className="score-v">{S.done ? 'Champion crowned' : GNAME[kind]}</span>
       </div>
       <label className="mode">Mode{' '}

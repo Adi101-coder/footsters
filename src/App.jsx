@@ -1,6 +1,7 @@
 import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
+import NameDialog from './components/NameDialog.jsx';
 import { Analytics } from '@vercel/analytics/react'; // Vercel Web Analytics: page views, no cookies
 import Play from './pages/Play.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="*" element={<main className="page"><h1>Offside</h1><p className="sub">There's no page here. <Link to="/">Back to the game</Link>.</p></main>} />
       </Routes>
       <Footer />
+      <NameDialog />
       <Analytics />
     </>
   );

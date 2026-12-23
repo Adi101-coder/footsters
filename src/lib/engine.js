@@ -68,13 +68,17 @@ export function shuffle(a, rand = Math.random) {
 
 export const fresh = (mode = 'all') => ({
   queue: [], pair: null, champ: null, streak: 0, done: false, why: null, moved: null,
-  riv: null, shown: [], beaten: [], mode, kind: null,
+  riv: null, shown: [], beaten: [], mode, kind: null, kinds: [],
   out: [], outN: 0, stage: 0, stages: 0, // knocked out (latest first), how many, and stage n of N
 });
 
-// Switch to a group of players; a new group is a new stage of the run.
+// Switch to a group of players; a new group is a new stage of the run. Skipping can lead back to a
+// group already played, which isn't a new stage. (Runs saved before `kinds` can have too high a stage.)
 function setKind(S, k) {
-  if (k && k !== S.kind) { S.kind = k; S.stage = (S.stage || 0) + 1; }
+  if (!k || k === S.kind) return;
+  S.kind = k;
+  S.kinds = [...new Set([...(S.kinds || []), k])];
+  S.stage = Math.max(Math.min(S.stage || 0, S.stages || Infinity), S.kinds.length);
 }
 
 // A run: every recent player plus a few old ones, ordered from lowest career standing to highest

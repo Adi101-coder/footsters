@@ -37,6 +37,8 @@ export async function health() {
     const b = await supabaseRpc('leaderboard', { p_visitor: null });
     if ((b.players || []).length && b.players[0].r === undefined)
       return { ...out, ok: false, problem: 'ratings are not set up: run supabase/migrations/20261222000000_ratings.sql in the Supabase SQL Editor' };
+    if ((b.feed || []).length && b.feed[0].name === undefined)
+      return { ...out, ok: false, problem: 'votes work, but names are not saved: run supabase/migrations/20261223000000_names.sql in the Supabase SQL Editor' };
     return { ...out, ok: true, problem: null };
   } catch (e) {
     const m = String(e.message);

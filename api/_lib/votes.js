@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { call } from './db.js';
+import { cleanName, rudeName } from '../../src/lib/name.js';
 
 const read = f => JSON.parse(readFileSync(new URL('../../public/' + f, import.meta.url), 'utf8'));
 const IDS = new Set([...read('players.json'), ...read('teams.json')].map(p => p.id)); // players and peak teams
@@ -13,6 +14,13 @@ const VISITOR = /^[a-z0-9]{6,16}$/;
 // IPs are never stored: only a salted hash, enough to rate-limit. Set IP_SALT in production.
 const ipHash = ip => createHash('sha256').update((process.env.IP_SALT || 'footsters').trim() + '|' + (ip || 'unknown')).digest('base64url').slice(0, 22);
 
+// Before the names migration has been run the database doesn't know p_name: keep the vote, drop the name.
+async function voteWithName(args, name) {
+  try { return await call('record_vote', { ...args, p_name: name }); }
+  catch (e) { if (!/PGRST202/.test(e.message)) throw e; }
+  return call('record_vote', args);
+}
+
 // Returns [status, body].
 export async function recordVote(body, ip, country) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
@@ -20,7 +28,9 @@ export async function recordVote(body, ip, country) {
   if (typeof w !== 'string' || typeof l !== 'string' || w === l || !IDS.has(w) || !IDS.has(l)) return [400, { error: 'unknown players' }];
   const u = typeof body.u === 'string' && VISITOR.test(body.u) ? body.u : '';
   const c = /^[A-Z]{2}$/.test(country || '') ? country : '';
-  const r = await call('record_vote', { p_w: w, p_l: l, p_country: c, p_visitor: u, p_ip_hash: ipHash(ip), p_limit: PER_MINUTE });
+  const name = cleanName(body.n);
+  const args = { p_w: w, p_l: l, p_country: c, p_visitor: u, p_ip_hash: ipHash(ip), p_limit: PER_MINUTE };
+  const r = name && !rudeName(name) ? await voteWithName(args, name) : await call('record_vote', args);
   return [200, { w: Number(r.w) || 0, l: Number(r.l) || 0 }];
 }
 

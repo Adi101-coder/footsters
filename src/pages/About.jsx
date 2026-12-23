@@ -28,7 +28,7 @@ export default function About() {
           .map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
       </ol>
       <h2>The leaderboard</h2>
-      <p>Every pick anyone makes counts as a vote for that player. The <Link to="/leaderboard">leaderboard</Link> adds them up, with a live feed of the latest picks and the countries voting most. Votes are anonymous: only your country is shown, worked out from your connection.</p>
+      <p>Every pick anyone makes counts as a vote for that player. The <Link to="/leaderboard">leaderboard</Link> adds them up, with a live feed of the latest picks and the countries voting most. The feed shows your country, worked out from your connection, and the name you play under if you gave one. You can change it, or stay anonymous, from the Live votes panel; picks you've already made keep the name they were made with.</p>
       <p><Link className="btn go" to="/">Play now</Link></p>
       <h2>Small print</h2>
       <p>Career standings are a fan's judgement, not official rankings. Numbers come from each player's Wikipedia infobox and cover league games only, so they may lag behind the latest matches. Footsters is a fan-made project and isn't affiliated with FIFA, any league, club or player.</p>

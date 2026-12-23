@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { useRpc } from './db.js';
+import { memoryRpc } from './memory.js';
 import { recordVote, recordChampion, leaderboard } from './votes.js';
 
 test('picks build the leaderboard, feed and country counts', async () => {
@@ -50,4 +52,25 @@ test('online counts visitors whose page checked in during the last minute', asyn
 
 test('archived players (women, while archived) are not accepted', async () => {
   assert.equal((await recordVote({ w: 'marta', l: 'mia-hamm' }, '8.8.8.8', 'BR'))[0], 400);
+});
+
+test('names show in the feed; rude or missing ones are left out', async () => {
+  const named = async n => { await recordVote({ w: 'pele', l: 'kaka', n }, '10.0.0.1', 'IN'); return (await leaderboard()).feed[0].name; };
+  assert.equal(await named(' Big  Baller '), 'Big Baller');
+  assert.equal(await named('fuck'), '');
+  assert.equal(await named(undefined), '');
+  assert.equal(await named({ a: 1 }), '');
+});
+
+test('before the names migration, a named vote is still recorded', async () => {
+  const seen = [];
+  useRpc(async (name, args) => {
+    seen.push(args);
+    if ('p_name' in args) throw new Error('supabase record_vote: 404 {"code":"PGRST202"}');
+    return { w: 3, l: 1 };
+  });
+  try {
+    assert.deepEqual(await recordVote({ w: 'pele', l: 'kaka', n: 'Adit' }, '11.0.0.1', 'IN'), [200, { w: 3, l: 1 }]);
+    assert.equal(seen.length, 2);
+  } finally { useRpc(memoryRpc); }
 });

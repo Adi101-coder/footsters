@@ -126,9 +126,20 @@ test('stages count up through the groups and knocked-out players are remembered'
   assert.equal(S.stages, 6);
   let guard = 0;
   while (!S.done && guard++ < 1000) pick(ctx, S, 0);
-  assert.ok(S.stage >= 6 && S.stage <= S.stages + 2);
+  assert.equal(S.stage, 6);
   assert.equal(S.out.length, 10);
   assert.equal(S.outN, P.length - 1 - 6);
+});
+
+test('skipping back and forth between groups never counts more stages than there are', () => {
+  for (let r = 0; r < 20; r++) {
+    const S = newRun(ctx, 'all');
+    let guard = 0;
+    while (!S.done && guard++ < 1000) {
+      if (guard % 3) skip(ctx, S); else pick(ctx, S, 0);
+      assert.ok(S.stage >= 1 && S.stage <= S.stages, `${S.stage}/${S.stages}`);
+    }
+  }
 });
 
 test('peak teams: clubs face clubs, nations face nations, women face women', () => {

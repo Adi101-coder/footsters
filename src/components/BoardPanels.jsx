@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Photo from './Photo.jsx';
 import { ago, countryName, flag, plural, visitorId } from '../lib/board.js';
+import { askName, useMyName } from '../lib/me.js';
 import { shortName } from '../lib/engine.js';
 
 function Panel({ title, live, children, foot }) {
@@ -37,18 +38,24 @@ export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players' }) {
   );
 }
 
+// Your own picks say so, with your name if you gave one.
+const voter = f => (f.u && f.u === visitorId ? (f.name ? `${f.name} (you)` : 'You') : f.name || 'Someone');
+
 // byId: players and teams together, so the feed can name both.
 export function LiveVotes({ board, ok, byId, n = 8 }) {
+  const me = useMyName();
   const rows = board.feed.filter(f => byId[f.w] && byId[f.l]).slice(0, n);
   return (
-    <Panel title="Live votes" live>
+    <Panel title="Live votes" live foot={(
+      <p className="bp-me">{me ? <>Playing as <b>{me}</b></> : 'Playing anonymously'} <button type="button" onClick={askName}>{me ? 'Change' : 'Add your name'}</button></p>
+    )}>
       {rows.length ? (
         <ul className="bp-feed">
           {rows.map(f => (
             <li key={f.t + f.w + f.l + f.u}>
               <span className="fl" aria-hidden="true">{flag(f.c)}</span>
               <span>
-                <b>{f.u && f.u === visitorId ? 'You' : 'Someone'}</b> from {countryName(f.c)} picked{' '}
+                <b>{voter(f)}</b> from {countryName(f.c)} picked{' '}
                 <b className="hl">{shortName(byId[f.w])}</b> over {shortName(byId[f.l])}
                 <small>{ago(f.t)}</small>
               </span>

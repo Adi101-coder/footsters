@@ -83,3 +83,11 @@ test('SQL: no raw IPs are stored, and the public roles cannot touch anything', a
     await db.exec('reset role');
   }
 });
+
+test('SQL: names show in the feed; rude or missing ones are left out', async () => {
+  const named = async n => { await recordVote({ w: 'pele', l: 'kaka', n }, '10.0.0.1', 'IN'); return (await leaderboard()).feed[0].name; };
+  assert.equal(await named(' Big  Baller '), 'Big Baller');
+  assert.equal(await named('fuck'), '');
+  assert.equal(await named(undefined), '');
+  assert.equal(await named({ a: 1 }), '');
+});

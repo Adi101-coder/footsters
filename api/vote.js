@@ -1,4 +1,4 @@
-// POST /api/vote {w: winnerId, l: loserId, u: anonymous visitor id}
+// POST /api/vote {w: winnerId, l: loserId, u: anonymous visitor id, n: display name (optional)}
 // Records one pick and returns how often each of the two has been picked over the other: {w, l}.
 import { recordVote } from './_lib/votes.js';
 

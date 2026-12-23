@@ -9,7 +9,7 @@ Pick the better footballer, two at a time. The one you pick stays on, the other 
 - **A number after every pick**: a short note names a career number (league goals or appearances, international caps or goals) where the player you didn't pick had the edge
 - **Famous moments**: when two players with history meet, a "btw you know what" note tells the story
 - **Modes**: all players, playing today, legends, Brazil vs Argentina, women's football, or a single position
-- **Leaderboard**: every pick is a vote. The game page shows the top players, a live feed of picks ("Someone from India picked Messi over Ronaldo") and the top countries; `/leaderboard` has the full ranking with win rates
+- **Leaderboard**: every pick is a vote. The game page shows the top players, a live feed of picks ("Baller10 from India picked Messi over Ronaldo", or "Someone" if they gave no name) and the top countries; `/leaderboard` has the full ranking with win rates
 - **Crowd votes and a champion card**: after each pick a bar shows how many people made the same call, and the champion gets a shareable image
 - **Straight into the game**: `/` is the game; there's no landing page
 
@@ -30,7 +30,8 @@ Visitors' browsers never reach the database (row-level security on, no policies,
 Setup:
 1. Create a Supabase project (or add Supabase from Vercel → Storage, which fills in the env vars).
 2. Supabase → SQL Editor: paste and run each file in `supabase/migrations/`, oldest first
-   (`20261221000000_votes.sql`, then `20261222000000_ratings.sql` for ratings and champions).
+   (`20261221000000_votes.sql`, then `20261222000000_ratings.sql` for ratings and champions,
+   then `20261223000000_names.sql` for voter names).
 3. Vercel → Settings → Environment Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and
    `IP_SALT` (see `.env.example`), then redeploy.
 
@@ -50,7 +51,7 @@ React 19 + React Router, built with Vite. The site is static, plus two Vercel se
 | `src/pages/Players.jsx`, `About.jsx` | Searchable player gallery, about page with photo credits |
 | `src/components/BoardPanels.jsx`, `src/lib/board.js` | Top players / live votes / top countries panels, polled every 10 s |
 | `src/lib/shareCard.js` | Draws the 1080×1350 champion card on a canvas |
-| `api/vote.js` | `POST /api/vote {w, l, u}`: records a pick (head-to-head, leaderboard, feed, country), returns the head-to-head counts |
+| `api/vote.js` | `POST /api/vote {w, l, u, n}`: records a pick (head-to-head, leaderboard, feed, country), returns the head-to-head counts |
 | `api/leaderboard.js` | `GET /api/leaderboard`: ranked players, countries, latest 20 picks, today's and total votes |
 | `api/_lib/` | Vote logic (`votes.js`), the Supabase connection (`db.js`) and the in-memory stand-in for dev and tests (`memory.js`) |
 | `public/` | `players.json`, `stats.json`, `credits.json`, `rivalries.json` and `img/` |
