@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AllVotes from './AllVotes.jsx';
 import Photo from './Photo.jsx';
-import { ago, countryName, flag, plural, visitorId } from '../lib/board.js';
+import { RESTING, ago, countryName, flag, plural, visitorId } from '../lib/board.js';
 import { askName, useMyName } from '../lib/me.js';
 import { shortName } from '../lib/engine.js';
 import { rankBy } from '../lib/rank.js';
@@ -16,7 +16,7 @@ function Panel({ title, live, children, foot }) {
     </section>
   );
 }
-const Empty = ({ ok, children }) => <p className="bp-empty">{ok ? children : 'Votes appear here once the site is online.'}</p>;
+const Empty = ({ ok, children }) => <p className="bp-empty">{ok ? children : RESTING}</p>;
 
 // Players are ranked by titles (runs won) and teams by rating, like the leaderboard's opening views.
 export function TopPlayers({ board, ok, ctx, n = 5, title = 'Top players', sort = 'titles' }) {

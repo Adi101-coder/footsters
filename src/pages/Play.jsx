@@ -29,7 +29,7 @@ export default function Play({ teams = false }) {
   const [flash, setFlash] = useState(null);  // which card just won, for the pulse
   const [crowd, setCrowd] = useState(null);  // what everyone else picked for the last pair
   const [params, setParams] = useSearchParams();
-  const { board, ok: boardOk, refresh } = useBoard();
+  const { board, ok: boardOk } = useBoard();
   const voteSeq = useRef(0);
   const waiting = useRef(false);  // a pick is waiting for the next photos
   const gen = useRef(0);           // bumped by skip and restart, so a waiting pick doesn't undo them
@@ -67,11 +67,10 @@ export default function Play({ teams = false }) {
       .then(r => (r.ok ? r.json() : null))
       .then(d => {
         if (!d) return;
-        refresh();
         if (n === voteSeq.current && typeof d.w === 'number') setCrowd({ win, lose, w: d.w, l: d.l });
       })
       .catch(() => {});
-  }, [refresh]);
+  }, []);
 
   // The vote goes off at once; the next pair shows when its photos are ready (or after WAIT_MS at most),
   // so a card never appears as an empty grey box. Clicks while waiting are ignored.
@@ -129,7 +128,7 @@ export default function Play({ teams = false }) {
   return (
     <main className="game">
     <Band title={title} teams={teams}>
-      {boardOk && (
+      {board.total > 0 && (
         <p className="live-pill"><i className="dot" />{board.online >= MIN_ONLINE && <><b>{board.online.toLocaleString('en')}</b> online<span className="sep">/</span></>}<b>{board.total.toLocaleString('en')}</b> {board.total === 1 ? 'vote' : 'votes'} so far</p>
       )}
       <div className="score">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // An anonymous random id for this browser, so the live feed can say "You" for your own picks.
 export const visitorId = (() => {
@@ -10,23 +10,32 @@ export const visitorId = (() => {
 })();
 
 const EMPTY = { players: [], countries: [], feed: [], today: 0, total: 0, online: 0 };
-const POLL = 10000;
+const POLL = 15000;
+const CHECK_IN = 120000; // how often this visitor is marked as online (the count covers the last 5 minutes)
+const SAVED = 'footymash.board';
 let shared = { data: null, ok: false };
+let checkedIn = -Infinity;
 const listeners = new Set();
+const saved = () => { try { return JSON.parse(localStorage.getItem(SAVED)); } catch { return null; } };
 
 async function fetchBoard() {
+  const now = Date.now(), checkIn = visitorId && now - checkedIn >= CHECK_IN;
+  if (checkIn) checkedIn = now;
   try {
-    const r = await fetch('/api/leaderboard' + (visitorId ? '?u=' + visitorId : ''), { cache: 'no-store' });
+    const r = await fetch('/api/leaderboard' + (checkIn ? '?u=' + visitorId : ''));
     if (!r.ok) throw new Error(r.status);
     shared = { data: await r.json(), ok: true };
+    try { localStorage.setItem(SAVED, JSON.stringify(shared.data)); } catch { /* private mode or full */ }
   } catch {
-    shared = { data: shared.data || EMPTY, ok: false };
+    if (checkIn) checkedIn = -Infinity;
+    shared = { data: shared.data || saved() || EMPTY, ok: false };
   }
   listeners.forEach(f => f(shared));
 }
 
-// The community leaderboard, refreshed every 10 seconds while the tab is visible and right after a pick.
-// ok is false when there's no vote server (e.g. a static preview), in which case panels say so.
+// The community leaderboard, refreshed every 15 seconds while the tab is visible. Not after each pick: that
+// doubled the requests. If the server can't answer, the last scores this browser saw stay up; ok is false,
+// and panels with nothing to show say so.
 export function useBoard() {
   const [state, setState] = useState(shared);
   useEffect(() => {
@@ -35,9 +44,9 @@ export function useBoard() {
     const t = setInterval(() => { if (document.visibilityState === 'visible') fetchBoard(); }, POLL);
     return () => { listeners.delete(setState); clearInterval(t); };
   }, []);
-  const refresh = useCallback(() => fetchBoard(), []);
-  return { board: state.data || EMPTY, ok: state.ok, loaded: !!state.data, refresh };
+  return { board: state.data || EMPTY, ok: state.ok, loaded: !!state.data };
 }
+export const RESTING = 'The scores are taking a breather. They\'ll be back in a moment.';
 
 const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
 export const countryName = code => {

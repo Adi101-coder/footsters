@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { useRpc } from './db.js';
 import { memoryRpc } from './memory.js';
-import { recordVote, recordChampion, leaderboard, recentVotes } from './votes.js';
+import { recordVote, recordChampion, leaderboard, recentVotes, sharedBoard, forgetBoard } from './votes.js';
 
 test('picks build the leaderboard, feed and country counts', async () => {
   assert.deepEqual(await recordVote({ w: 'lionel-messi', l: 'cristiano-ronaldo', u: 'abc123' }, '1.1.1.1', 'IN'), [200, { w: 1, l: 0 }]);
@@ -96,4 +96,40 @@ test('the latest 100 picks, newest first', async () => {
 test('before the recent_votes migration, the full list falls back to the short feed', async () => {
   useRpc(async (name, args) => { if (name === 'recent_votes') throw new Error('supabase recent_votes: 404 {"code":"PGRST202"}'); return memoryRpc(name, args); });
   try { assert.equal((await recentVotes()).length, 20); } finally { useRpc(memoryRpc); }
+});
+
+test('a crowd shares one leaderboard, and each visitor is marked online once in a while', async () => {
+  forgetBoard();
+  const asked = [];
+  useRpc(async (name, args) => { asked.push(args.p_visitor); return memoryRpc(name, args); });
+  try {
+    await Promise.all(Array.from({ length: 50 }, () => sharedBoard(undefined, 0)));
+    await sharedBoard(undefined, 4000);
+    assert.deepEqual(asked, [null]);
+    for (const t of [4000, 14000, 24000, 60000]) { await sharedBoard('crowd01', t); await sharedBoard('crowd01', t + 1); }
+    assert.deepEqual(asked, [null, 'crowd01', null, null, null]);
+    await sharedBoard('crowd01', 104000);
+    assert.equal(asked.at(-1), 'crowd01');
+  } finally { useRpc(memoryRpc); forgetBoard(); }
+});
+
+test('while the database is down, the last leaderboard is served and the database gets a rest', async () => {
+  forgetBoard();
+  let calls = 0;
+  const down = async () => { calls++; throw new Error('timeout'); };
+  const quiet = console.error; console.error = () => {};
+  try {
+    useRpc(down);
+    await assert.rejects(sharedBoard(undefined, 0));
+    useRpc(memoryRpc);
+    const good = await sharedBoard(undefined, 10000);
+    useRpc(down); calls = 0;
+    assert.deepEqual(await sharedBoard(undefined, 20000), good);
+    assert.deepEqual(await sharedBoard('crowd02', 21000), good);
+    assert.deepEqual(await sharedBoard(undefined, 22000), good);
+    assert.equal(calls, 1);
+    useRpc(memoryRpc);
+    await sharedBoard(undefined, 26000);
+    assert.equal(calls, 1);
+  } finally { console.error = quiet; useRpc(memoryRpc); forgetBoard(); }
 });

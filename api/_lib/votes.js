@@ -70,3 +70,29 @@ export async function leaderboard(u) {
     online: Number(r.online) || 0,
   };
 }
+
+// One copy of the leaderboard for everyone this server instance is answering, so a crowd doesn't each send
+// the database the same heavy question. u is passed on (which marks that visitor as online) once every
+// SEEN_MS. If the database fails, the last good copy is served, and it's left alone for FRESH_MS.
+const FRESH_MS = 5000, SEEN_MS = 100000;
+let last = null, tried = -Infinity, asking = null;
+const seen = new Map();
+export const forgetBoard = () => { last = null; tried = -Infinity; asking = null; seen.clear(); }; // for tests
+
+export async function sharedBoard(u, now = Date.now()) {
+  const mark = typeof u === 'string' && VISITOR.test(u) && !(now - seen.get(u) < SEEN_MS) ? u : null;
+  const resting = now - tried < FRESH_MS;
+  if (last && resting && (!mark || last.failed)) return last.board;
+  if (asking && !mark) return asking;
+  if (mark) {
+    if (seen.size > 5000) for (const [k, t] of seen) if (now - t >= SEEN_MS) seen.delete(k);
+    seen.set(mark, now);
+  }
+  tried = now;
+  const ask = leaderboard(mark).then(
+    board => { last = { board, failed: false }; return board; },
+    e => { if (mark) seen.delete(mark); if (!last) throw e; console.error(e); last = { ...last, failed: true }; return last.board; },
+  ).finally(() => { if (asking === ask) asking = null; });
+  asking = ask;
+  return ask;
+}

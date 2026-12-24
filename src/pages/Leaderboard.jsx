@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useData, useTitle } from '../lib/data.js';
-import { useBoard, countryName, flag, plural } from '../lib/board.js';
+import { useBoard, RESTING, countryName, flag, plural } from '../lib/board.js';
 import { SORTS, RATE_MIN, rankBy, winRate } from '../lib/rank.js';
 import { LiveVotes } from '../components/BoardPanels.jsx';
 import Photo from '../components/Photo.jsx';
@@ -35,6 +35,7 @@ export default function Leaderboard() {
   if (!data) return <main className="page"><p className="sub">Loading…</p></main>;
   const ctx = { byId: data.byId }, items = Object.values(data.byId);
   const tabs = TABS.filter(([k, , t]) => k === 'all' || items.some(t)); // no Women tab while women are archived
+  const fig = n => (ok || board.total ? n : '–'); // no scores yet isn't zero votes
   const test = (tabs.find(t => t[0] === tab) || tabs[0])[2];
   // Until a sort is picked: titles for everyone together (the biggest names only join a run at the end, so
   // they get few wins), rating within a position.
@@ -55,10 +56,10 @@ export default function Leaderboard() {
       </div>
 
       <div className="figs panel">
-        <div><b>{board.total.toLocaleString('en')}</b><span>votes so far</span></div>
-        <div><b>{board.today.toLocaleString('en')}</b><span>votes today</span></div>
-        <div><b>{board.players.filter(r => r.w + r.l > 0).length}</b><span>players and teams with votes</span></div>
-        <div><b>{board.countryCount ?? board.countries.length}</b><span>countries voting</span></div>
+        <div><b>{fig(board.total.toLocaleString('en'))}</b><span>votes so far</span></div>
+        <div><b>{fig(board.today.toLocaleString('en'))}</b><span>votes today</span></div>
+        <div><b>{fig(board.players.filter(r => r.w + r.l > 0).length)}</b><span>players and teams with votes</span></div>
+        <div><b>{fig(board.countryCount ?? board.countries.length)}</b><span>countries voting</span></div>
       </div>
 
       <div className="lb-grid">
@@ -91,7 +92,7 @@ export default function Leaderboard() {
                   })}
                 </tbody>
               </table>
-            ) : <p className="bp-empty">{ok ? 'No votes here yet. Play a run to get the board going.' : 'Votes appear here once the site is online.'}</p>}
+            ) : <p className="bp-empty">{ok ? 'No votes here yet. Play a run to get the board going.' : loaded ? RESTING : 'Loading…'}</p>}
           </div>
           <p className="lb-note">{NOTES[sort]}</p>
         </div>
@@ -104,7 +105,7 @@ export default function Leaderboard() {
                   <li key={c.code}><span className="rk">{i + 1}</span><span className="fl" aria-hidden="true">{flag(c.code)}</span><span className="who"><b>{countryName(c.code)}</b></span><span className="num">{plural(c.n, 'vote')}</span></li>
                 ))}
               </ol>
-            ) : <p className="bp-empty">{ok ? 'No votes yet.' : 'Votes appear here once the site is online.'}</p>}
+            ) : <p className="bp-empty">{ok ? 'No votes yet.' : loaded ? RESTING : 'Loading…'}</p>}
           </section>
           <LiveVotes board={board} ok={ok} byId={data.byId} n={12} />
         </aside>
