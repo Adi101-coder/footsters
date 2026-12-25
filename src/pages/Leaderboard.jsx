@@ -43,7 +43,7 @@ export default function Leaderboard() {
   const rows = rankBy(board.players.filter(r => r.w + r.l > 0 && ctx.byId[r.id] && test(ctx.byId[r.id])), sort);
   // Column classes: the sorted one is marked, and always shown on phones, where there's room for two.
   const col = k => (k === sort ? 'by' : k === 'rating' || (k === 'wins' && sort === 'rating') ? '' : 'hide-s');
-  const th = (k, label, title) => <th className={col(k)} aria-sort={k === sort ? 'descending' : undefined} title={title}>{label}</th>;
+  const th = (k, label, title) => <th className={'n ' + col(k)} aria-sort={k === sort ? 'descending' : undefined} title={title}>{label}</th>;
   return (
     <main className="page lb">
       <div className="page-head">
@@ -74,7 +74,7 @@ export default function Leaderboard() {
           <div className="panel table-wrap">
             {rows.length ? (
               <table className="lb-table">
-                <thead><tr><th>#</th><th>{tab === 'teams' ? 'Team' : 'Player'}</th><th className="hide-s">{tab === 'teams' ? 'Type' : 'Position'}</th>{th('rating', 'Rating')}{th('wins', 'Wins')}{th('rate', 'Win rate')}{th('titles', 'Titles', 'Runs won')}</tr></thead>
+                <thead><tr><th className="rk-h">#</th><th>{tab === 'teams' ? 'Team' : 'Player'}</th><th className="pos hide-s">{tab === 'teams' ? 'Type' : 'Position'}</th>{th('rating', 'Rating')}{th('wins', 'Wins')}{th('rate', 'Win rate')}{th('titles', 'Titles', 'Runs won')}</tr></thead>
                 <tbody>
                   {rows.map((r, i) => {
                     const p = ctx.byId[r.id];
@@ -82,11 +82,11 @@ export default function Leaderboard() {
                       <tr key={r.id}>
                         <td className="rk">{i + 1}</td>
                         <td><span className="pl"><span className="av"><Photo player={p} lazy small /></span><span><b>{p.name}</b><small>{p.country}</small></span></span></td>
-                        <td className="hide-s">{p.team ? (p.w ? "Women's team" : p.pos) : p.pos}</td>
-                        <td className={'rating ' + col('rating')}>{Math.round(r.r).toLocaleString('en')}</td>
-                        <td className={col('wins')}><span className="votes"><b>{r.w.toLocaleString('en')}</b></span></td>
-                        <td className={col('rate')}>{Math.round(winRate(r) * 100)}%</td>
-                        <td className={col('titles')}>{r.c ? '🏆 ' + r.c : '–'}</td>
+                        <td className="pos hide-s">{p.team ? (p.w ? "Women's team" : p.pos) : p.pos}</td>
+                        <td className={'n rating ' + col('rating')}>{Math.round(r.r).toLocaleString('en')}</td>
+                        <td className={'n ' + col('wins')}><span className="votes"><b>{r.w.toLocaleString('en')}</b></span></td>
+                        <td className={'n ' + col('rate')}>{Math.round(winRate(r) * 100)}%</td>
+                        <td className={'n titles ' + col('titles')}>{r.c ? <><span className="cup" aria-hidden="true">🏆</span>{r.c.toLocaleString('en')}</> : '–'}</td>
                       </tr>
                     );
                   })}

@@ -238,9 +238,10 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 
 /* Leaderboard page */
 .figs { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 28px; }
-.figs div { padding: 18px 22px; border-left: 1px solid var(--line); border-top: 6px solid; }
-.figs div:nth-child(1) { border-top-color: var(--red); border-left: 0; } .figs div:nth-child(2) { border-top-color: var(--yellow); }
-.figs div:nth-child(3) { border-top-color: var(--green); } .figs div:nth-child(4) { border-top-color: var(--cyan); }
+.figs div { padding: 24px 22px 18px; position: relative; border-left: 1px solid var(--line); }
+.figs div::before { content: ''; position: absolute; inset: 0 0 auto -1px; height: 6px; background: var(--bar); }
+.figs div:nth-child(1) { --bar: var(--red); border-left: 0; } .figs div:nth-child(2) { --bar: var(--yellow); }
+.figs div:nth-child(3) { --bar: var(--green); } .figs div:nth-child(4) { --bar: var(--cyan); }
 .figs b { display: block; font: 900 40px/1 var(--head); font-stretch: 70%; color: var(--ink); }
 .figs span { color: var(--dim); font-size: 14px; }
 .lb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
@@ -364,6 +365,7 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
 
 /* Leaderboard: what to rank by */
 .lb .tabs button { padding: 8px 11px; }
+@media (min-width: 641px) { .lb .tabs { width: 100%; } .lb .tabs button { flex: 1 1 auto; } }
 .sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .sorts span { color: var(--dim); font-size: 14px; margin-right: 2px; }
 .sorts button { font: 600 14px var(--body, inherit); color: var(--ink); background: var(--white); border: 1px solid var(--line); padding: 7px 12px; cursor: pointer; }
@@ -374,17 +376,29 @@ h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
   .sorts button { padding: 9px 8px; font-size: 13px; white-space: nowrap; }
   .sorts span { font-size: 13px; margin-right: 0; white-space: nowrap; }
 }
-@media (min-width: 641px) and (max-width: 1240px) { .lb-table th, .lb-table td { padding-left: 11px; padding-right: 11px; } }
+@media (min-width: 641px) { .lb-table th, .lb-table td { padding-left: 10px; padding-right: 10px; } .lb-table th:first-child, .lb-table td:first-child { padding-left: 16px; } .lb-table th:last-child, .lb-table td:last-child { padding-right: 16px; } }
+@media (max-width: 1180px) { .lb-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) { .lb-table .pos { display: none; } .lb .tabs button { padding-left: 7px; padding-right: 7px; font-size: 14px; letter-spacing: .02em; } }
+@media (max-width: 640px) { .lb .tabs button { padding: 8px 11px; font-size: 15px; } .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs div { padding: 20px 14px 14px; } .figs b { font-size: clamp(26px, 9vw, 40px); } }
 @media (max-width: 374px) { .sorts span { width: 100%; } }
 .lb-table th.by { color: var(--yellow); }
 .lb-table td.by { font-weight: 700; }
 /* Leaderboard: rating column and the note on how ranking works */
 .lb-table .rating { font: 900 18px var(--head); font-stretch: 75%; }
+/* Number columns line up on the right and never wrap; the player column takes the space that's left */
+.lb-table th { white-space: nowrap; }
+.lb-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lb-table .rk-h, .lb-table td.rk { width: 1%; white-space: nowrap; }
+.lb-table .votes { display: inline; }
+.lb-table .titles { color: var(--ink); font: 900 18px var(--head); font-stretch: 75%; }
+.lb-table .titles .cup { margin-right: 6px; font-size: 14px; }
 .lb-note { margin: 10px 2px 0; color: var(--dim); font-size: 13px; }
 .num small { font-size: 12px; opacity: .6; }
 @media (max-width: 380px) {
   .lb-table th, .lb-table td { padding-left: 5px; padding-right: 5px; }
-  .lb-table th { letter-spacing: .02em; }
+  .lb-table th { letter-spacing: .02em; white-space: normal; }
+  .lb-table .titles, .lb-table .rating { font-size: 16px; }
+  .lb-table .titles .cup { margin-right: 3px; font-size: 12px; }
   .lb-table .rk { font-size: 18px; }
   .lb-table .pl .av { display: none; }
   .votes b { min-width: 0; }
@@ -444,3 +458,16 @@ dialog.all-votes { width: min(520px, calc(100vw - 24px)); max-width: none; paddi
 .av-x { margin: -8px -8px -8px auto; width: 40px; height: 40px; border: 0; background: none; color: #fff; font: 400 28px/1 var(--body); cursor: pointer; }
 .av-x:hover { color: var(--yellow); }
 .av-in .bp-h { margin: 0; font-size: 20px; }
+
+/* Navbar: coffee button. Short label when space is tight; beside the logo, above the links, on small screens */
+.nav-coffee { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 8px 13px; background: var(--yellow); color: var(--ink); text-decoration: none; white-space: nowrap; font: 900 15px/1.2 var(--head); font-stretch: 80%; text-transform: uppercase; letter-spacing: .04em; }
+.nav-coffee:hover { background: #fff; }
+.nav-coffee .short { display: none; }
+@media (min-width: 961px) { .links { margin-left: auto; } }
+@media (max-width: 960px) { .nav-coffee .long { display: none; } .nav-coffee .short { display: inline; } .links a { padding-left: 7px; padding-right: 7px; } }
+@media (max-width: 800px) {
+  .nav { flex-direction: column; align-items: flex-start; gap: 4px; padding-bottom: 6px; }
+  .links { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .nav-coffee { position: absolute; top: 10px; right: clamp(16px, 3vw, 40px); padding: 7px 11px; font-size: 13px; }
+}
+@media (max-width: 420px) { .links a { padding-left: 1px; padding-right: 1px; } }
